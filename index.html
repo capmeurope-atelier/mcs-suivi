@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="icon-192.png?v=4">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=4">   <!-- icône de l'onglet (navigateur d'ordinateur, 01/12/2026) -->
 <title>MCS Suivi</title>
-<meta name="mcs-build" content="20261204083424">
+<meta name="mcs-build" content="20261206073136">
 <script>
 // Seuils du PC (Paramètres › Seuils) : valeurs par défaut tant qu'ils ne sont pas lus
 let TH = { hg: 80, hr: 60, ht: 45, hn: 55 };   // hn : notification de température (01/12/2026, 55 °C inclus)
@@ -28,7 +28,7 @@ let TH = { hg: 80, hr: 60, ht: 45, hn: 55 };   // hn : notification de températ
     var mine = document.querySelector('meta[name="mcs-build"]').content;
     fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.text(); }).then(function(t){
       var m = t.match(/name="mcs-build" content="([^"]+)"/);
-      if (m && m[1] !== mine && m[1] !== '20261204083424') location.replace(location.pathname + '?b=' + m[1]);
+      if (m && m[1] !== mine && m[1] !== '20261206073136') location.replace(location.pathname + '?b=' + m[1]);
     }).catch(function(){});
   } catch(e) {}
 })();
@@ -1487,14 +1487,21 @@ function drawChart(key, pts){
   segs.slice(1).forEach(sg => { const x = X(sg[0]); g.beginPath(); g.moveTo(x, padT - 4); g.lineTo(x, padT); g.stroke(); vline(x); });
   g.setLineDash([]);
   const info = m.steps || [];
+  // 06/12/2026 : une étape courte garde toujours son numéro (centré sur elle, poussé à droite s'il touche le bord ou le voisin : « 1 2 » serrés pour deux étapes de quelques secondes)
+  let lastR = -1e9; const labs = [];
+  g.font = "600 11px " + MONO; g.textAlign = "center"; g.textBaseline = "middle";
   segs.forEach(sg => {
     if (!sg[2]) return;
     const st = info.find(x => x.slot === sg[2]) || {}, x0 = Math.max(padL, X(sg[0])), x1 = Math.min(padL + pw, X(sg[1]));
-    if (x1 - x0 < 14) return;
-    const cx = (x0 + x1) / 2, dis = st.dis;
-    g.fillStyle = dis ? "#B86A28" : "#2F64A8"; g.font = "600 11px " + MONO; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(String(st.no || sg[2]), cx, 11.5);
+    if (x1 < x0) return;
+    const txt = String(st.no || sg[2]), w = g.measureText(txt).width;
+    // étape plus étroite que son numéro : numéro posé à côté de ses traits (avant le trait si elle ouvre le graphe, après sinon)
+    const narrow = x1 - x0 < w + 4, cx0 = !narrow ? (x0 + x1) / 2 : lastR < -1e8 && x0 <= padL + 1 ? x1 - 3 - w / 2 : x1 + 3 + w / 2;
+    const cx = Math.min(padL + pw - w / 2 - 2, Math.max(2 + w / 2, lastR + w / 2 + 3, cx0));
+    labs.push(() => { g.fillStyle = st.dis ? "#B86A28" : "#2F64A8"; g.font = "600 11px " + MONO; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(txt, cx, 11.5); }); lastR = cx + w / 2;
   });
   g.restore();
+  labs.forEach(f => f());   // hors découpe : le numéro d'une étape qui ouvre le graphe peut déborder dans la marge de gauche
   pills.forEach(f => f());
   // Curseur (26/11/2026) : doigt posé ou glissé sur le graphique → ligne verticale, point et valeur sur chaque courbe, heure
   cv._cur = { padL, pw, xmax };
