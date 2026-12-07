@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="icon-192.png?v=4">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=4">   <!-- icône de l'onglet (navigateur d'ordinateur, 01/12/2026) -->
 <title>MCS Suivi</title>
-<meta name="mcs-build" content="20261206073136">
+<meta name="mcs-build" content="20261207084222">
 <script>
 // Seuils du PC (Paramètres › Seuils) : valeurs par défaut tant qu'ils ne sont pas lus
 let TH = { hg: 80, hr: 60, ht: 45, hn: 55 };   // hn : notification de température (01/12/2026, 55 °C inclus)
@@ -28,7 +28,7 @@ let TH = { hg: 80, hr: 60, ht: 45, hn: 55 };   // hn : notification de températ
     var mine = document.querySelector('meta[name="mcs-build"]').content;
     fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.text(); }).then(function(t){
       var m = t.match(/name="mcs-build" content="([^"]+)"/);
-      if (m && m[1] !== mine && m[1] !== '20261206073136') location.replace(location.pathname + '?b=' + m[1]);
+      if (m && m[1] !== mine && m[1] !== '20261207084222') location.replace(location.pathname + '?b=' + m[1]);
     }).catch(function(){});
   } catch(e) {}
 })();
@@ -294,7 +294,16 @@ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:d
 #cellView .card{border:1px solid var(--rule);border-radius:4px;padding:10px 12px;display:grid;grid-template-columns:1fr auto;row-gap:3px;margin-bottom:8px}
 #cellView .card.first{border:2px solid var(--blue);padding:9px 11px}
 #cellView .card b{font:700 21px var(--sans)}#cellView .card .ah{font:700 25px var(--sans);color:var(--amp);text-align:right}
-#cellView .card .det{grid-column:1/3;font-size:13.5px;color:var(--muted)}
+#cellView .card .det{grid-column:1/3;font-size:13px;color:var(--muted)}
+#cellView table.cmp{width:100%;border-collapse:collapse;margin-top:4px;font-variant-numeric:tabular-nums}
+#cellView .cmp th{font:500 11.5px var(--sans);letter-spacing:.04em;text-transform:uppercase;color:var(--muted);text-align:right;padding:4px 6px;border-bottom:1px solid var(--rule)}
+#cellView .cmp th:first-child,#cellView .cmp td:first-child{text-align:left}
+#cellView .cmp td{font:600 17px var(--mono);text-align:right;padding:9px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
+#cellView .cmp td b{font:700 16px var(--sans)}#cellView .cmp td.ah{color:var(--amp)}
+#cellView .cmp td i{display:inline-block;min-width:24px;text-align:left;font:500 12px var(--sans);font-style:normal;margin-left:5px}#cellView .cmp i.in{color:var(--ok)}#cellView .cmp i.ko{color:var(--warn)}
+#cellView .cmp tr.me td{font:500 14px var(--sans);color:var(--muted);background:#F4F6F9;padding:6px}
+#cellView .cmp tr.first td{background:#EEF4FB}#cellView .cmp tr.first td:first-child{box-shadow:inset 3px 0 0 var(--blue)}
+#cellView .cmpu{font-size:12px;color:var(--muted);margin-top:6px}
 #cellView .all{font:600 15px var(--sans);color:var(--blue);margin-top:8px;border:0;background:none;padding:0;text-align:left}
 #cellView .scroll{flex:1;min-height:0;overflow:auto;margin:0 -12px;padding:0 12px;-webkit-overflow-scrolling:touch}
 #cellView .foot{font-size:13px;color:var(--muted);text-align:center;padding:8px 0 4px;border-top:1px solid var(--rule)}
@@ -934,6 +943,10 @@ function cellOpen(){
   cellRun(true);
   cellsRefresh();
 }
+function dimTd(v, diff, tol){
+  const d = Math.round(diff);
+  return '<td>' + n0(v) + '<i class="' + (Math.abs(diff) <= tol ? 'in' : 'ko') + '">' + (d === 0 ? '=' : (d > 0 ? '+' : '−') + Math.abs(d)) + '</i></td>';
+}
 function cellRun(rebuildSeg){
   const d = cellsData(), r = d.Ranges.find(x => x.Name === cellRange) || d.Ranges[0];
   if (rebuildSeg) {
@@ -954,8 +967,12 @@ function cellRun(rebuildSeg){
     const res = cellSearch(r, t, h, d.TolT, d.TolH), list = res.ok.length ? res.ok.slice(0, 3) : res.near;
     html = '<div class="msg' + (res.ok.length ? '' : ' warn') + '">' + (res.ok.length === 0 ? 'Rien dans les marges (épaisseur ± ' + n0(d.TolT) + ' mm, hauteur ± ' + n0(d.TolH) + ' mm). Les plus proches :'
       : res.ok.length === 1 ? 'Une seule correspondance dans les marges :' : 'Plusieurs correspondances : la plus proche en premier.') + '</div>'
-      + list.map((m, i) => '<div class="card' + (i === 0 && res.ok.length ? ' first' : '') + '"><b>' + m.n + ' ' + esc(r.Name) + ' ' + n0(m.cap) + '</b><b class="ah">' + n0(m.cap) + '\u00A0Ah</b>'
-        + '<span class="det">' + esc(r.Tech) + ' · ' + m.n + ' plaques × ' + n0(m.row.Ah) + ' Ah · ép. ' + n0(m.th) + ' mm (écart ' + n0(m.dT) + ') · haut. ' + n0(m.row.H) + ' mm (écart ' + n0(m.dH) + ')' + (m.kg > 0 ? ' · ' + n1(m.kg) + ' kg' : '') + '</span></div>').join("");
+      // 03/12/2026 : tableau de comparaison (une ligne par cellule, colonnes alignées), la mesure en première ligne
+      + '<table class="cmp"><tr><th>Cellule</th><th>Ah</th><th>Épaisseur</th><th>Hauteur</th><th>Poids</th></tr>'
+      + '<tr class="me"><td>Mesure</td><td></td><td>' + n0(t) + '<i></i></td><td>' + n0(h) + '<i></i></td><td></td></tr>'
+      + list.map((m, i) => '<tr' + (i === 0 && res.ok.length ? ' class="first"' : '') + '><td><b>' + m.n + ' ' + esc(r.Name) + ' ' + n0(m.cap) + '</b></td><td class="ah">' + n0(m.cap) + '</td>'
+        + dimTd(m.th, m.th - t, d.TolT) + dimTd(m.row.H, m.row.H - h, d.TolH) + '<td>' + (m.kg > 0 ? n1(m.kg) : '–') + '</td></tr>').join("")
+      + '</table><div class="cmpu">mm · kg · écart à la mesure en vert dans la marge (± ' + n0(d.TolT) + ' / ± ' + n0(d.TolH) + ' mm)</div>';
   }
   $("cellRes").innerHTML = html;
   $("cellAll").textContent = cellTable ? "Masquer le tableau" : "Voir toutes les cellules ›";
