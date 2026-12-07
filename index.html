@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="icon-192.png?v=4">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=4">   <!-- icône de l'onglet (navigateur d'ordinateur, 01/12/2026) -->
 <title>MCS Suivi</title>
-<meta name="mcs-build" content="20261207084222">
+<meta name="mcs-build" content="20261207193052">
 <script>
 // Seuils du PC (Paramètres › Seuils) : valeurs par défaut tant qu'ils ne sont pas lus
 let TH = { hg: 80, hr: 60, ht: 45, hn: 55 };   // hn : notification de température (01/12/2026, 55 °C inclus)
@@ -28,7 +28,7 @@ let TH = { hg: 80, hr: 60, ht: 45, hn: 55 };   // hn : notification de températ
     var mine = document.querySelector('meta[name="mcs-build"]').content;
     fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.text(); }).then(function(t){
       var m = t.match(/name="mcs-build" content="([^"]+)"/);
-      if (m && m[1] !== mine && m[1] !== '20261207084222') location.replace(location.pathname + '?b=' + m[1]);
+      if (m && m[1] !== mine && m[1] !== '20261207193052') location.replace(location.pathname + '?b=' + m[1]);
     }).catch(function(){});
   } catch(e) {}
 })();
@@ -175,7 +175,7 @@ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:d
 .rfil button.on{background:var(--blue);border-color:var(--blue);color:#fff}
 .rfil button.sim{margin-left:auto}
 .rcount{font:400 12.5px var(--sans);color:var(--muted);margin:2px 0 4px}
-.rlist{flex:1;min-height:0;overflow:auto;margin:0 -12px;padding:0 12px}
+.rlist{flex:1;min-height:0;overflow:auto;margin:0 -12px;padding:0 12px;scrollbar-gutter:stable}
 .rmon{font:600 11.5px var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:12px 0 4px;border-bottom:1px solid var(--line)}
 .ritem{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
 .ritem .d{width:44px;flex:none;font-size:13px;color:var(--muted);line-height:1.2}
@@ -225,7 +225,7 @@ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:d
 .ritem{-webkit-touch-callout:none}
 #pdfHist{border:0;border-bottom:1px solid var(--rule);background:#fff;color:var(--blue);font:600 14px var(--sans);padding:9px 12px;text-align:left}
 #pdfView .ptop .share{border:0;background:none;color:var(--blue);padding:0;width:44px;height:40px;display:inline-flex;align-items:center;justify-content:center}
-#pdfPages{flex:1;overflow:auto;padding:10px 8px calc(10px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch}
+#pdfPages{flex:1;overflow:auto;scrollbar-gutter:stable;padding:10px 8px calc(10px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch}
 #pdfPages{touch-action:pan-x pan-y}   /* zoom à deux doigts géré par l'appli (29/11/2026) : la page entière ne s'agrandit pas */
 #pdfInner{width:100%;margin:0 auto}
 
@@ -238,7 +238,7 @@ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:d
 #moreMenu button:active{background:#F1F3F6}#moreMenu button.mute{color:var(--muted)}#moreMenu .msep{height:1px;background:var(--rule);margin:4px 8px}
 /* Paramètres (29/11/2026) : notifications, compte, version */
 #setView{position:fixed;inset:0;background:#fff;z-index:16;display:flex;flex-direction:column;max-width:640px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 6px) 12px calc(8px + env(safe-area-inset-bottom));overflow:hidden}
-#setView .scroll{flex:1;min-height:0;overflow:auto;margin:0 -12px;padding:0 12px 12px;-webkit-overflow-scrolling:touch}
+#setView .scroll{flex:1;min-height:0;overflow:auto;margin:0 -12px;padding:0 12px 12px;-webkit-overflow-scrolling:touch;scrollbar-gutter:stable}
 #setView h3{font:600 13px var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:14px 0 6px}
 #setView h3:first-child{margin-top:4px}
 #setView .box{border:1px solid var(--rule);border-radius:4px;padding:12px}
@@ -305,9 +305,11 @@ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:d
 #cellView .cmp tr.first td{background:#EEF4FB}#cellView .cmp tr.first td:first-child{box-shadow:inset 3px 0 0 var(--blue)}
 #cellView .cmpu{font-size:12px;color:var(--muted);margin-top:6px}
 #cellView .all{font:600 15px var(--sans);color:var(--blue);margin-top:8px;border:0;background:none;padding:0;text-align:left}
-#cellView .scroll{flex:1;min-height:0;overflow:auto;margin:0 -12px;padding:0 12px;-webkit-overflow-scrolling:touch}
+#cellView .scroll{flex:1;min-height:0;overflow:auto;margin:0 -12px;padding:0 12px;-webkit-overflow-scrolling:touch;scrollbar-gutter:stable}
 #cellView .foot{font-size:13px;color:var(--muted);text-align:center;padding:8px 0 4px;border-top:1px solid var(--rule)}
 #cellView table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;margin-top:6px}
+/* 07/12/2026 : colonnes figées (mêmes positions en plomb ouvert / AGM, PzS / PzB...) */
+#cellTab table{table-layout:fixed}#cellTab th{width:15%}#cellTab th:first-child{width:40%;text-align:left}#cellTab td{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #cellView th{font:600 13px var(--sans);color:var(--muted);text-align:right;padding:6px 4px;border-bottom:1px solid var(--rule);position:sticky;top:0;background:#fff}
 #cellView td{font-size:15px;text-align:right;padding:8px 4px;border-bottom:1px solid var(--rule)}
 #cellView th:first-child,#cellView td:first-child{text-align:left}#cellView td:first-child{font-weight:600}#cellView td.ah{font-weight:700;color:var(--amp)}
@@ -401,6 +403,8 @@ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:d
    640 px posée sur le tableau de bord, qu'on voyait encore de chaque côté) ; contenu centré, lisible */
 @media (min-width:1000px){
   #rapView,#setView,#cellView{max-width:none;padding-left:max(32px,calc(50vw - 560px));padding-right:max(32px,calc(50vw - 560px))}
+  /* 07/12/2026 : place de la barre réservée (la page ne bouge plus quand la liste s'allonge) et barre au bord droit de la fenêtre */
+  #rapView .rlist,#setView .scroll,#cellView .scroll{margin-right:calc(-1 * max(32px,calc(50vw - 560px)));padding-right:calc(max(32px,calc(50vw - 560px)) - 15px)}   /* - largeur de la barre (Chrome / Edge) : bord droit aligné sur le titre */
 }
 </style>
 </head>
