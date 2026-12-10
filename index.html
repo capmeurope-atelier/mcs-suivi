@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="icon-192.png?v=4">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=4">   <!-- icône de l'onglet (navigateur d'ordinateur, 01/12/2026) -->
 <title>MCS Suivi</title>
-<meta name="mcs-build" content="20261210131439">
+<meta name="mcs-build" content="20261210182257">
 <script>
 // Seuils du PC (Paramètres › Seuils) : valeurs par défaut tant qu'ils ne sont pas lus
 let TH = { hg: 80, hr: 60, ht: 45, hn: 55 };   // hn : notification de température (01/12/2026, 55 °C inclus)
@@ -28,7 +28,7 @@ let TH = { hg: 80, hr: 60, ht: 45, hn: 55 };   // hn : notification de températ
     var mine = document.querySelector('meta[name="mcs-build"]').content;
     fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.text(); }).then(function(t){
       var m = t.match(/name="mcs-build" content="([^"]+)"/);
-      if (m && m[1] !== mine && m[1] !== '20261210131439') location.replace(location.pathname + '?b=' + m[1]);
+      if (m && m[1] !== mine && m[1] !== '20261210182257') location.replace(location.pathname + '?b=' + m[1]);
     }).catch(function(){});
   } catch(e) {}
 })();
@@ -316,6 +316,9 @@ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:d
 #cellView tr.cls td{font-size:13.5px;color:var(--muted);font-weight:400;padding-top:12px;border-bottom:0}
 /* Ordinateur (01/12/2026, maquette validée) : une machine à la fois, infos à gauche, courbe en grand à droite */
 .step .box .kd{display:none;font-style:normal}
+/* 10/12/2026 : le nom de l'étape remplace la flèche quand la case est assez large (1 à 3 étapes sur téléphone) */
+.step .box{container-type:inline-size}
+@container (min-width:110px){ .step .box .kd{display:inline} .step .box .arr{display:none} .step .box .sh{gap:6px} }
 @media (min-width:1000px){
   /* pleine largeur ; le contenu reste centré (1376 px au plus) par les marges --side, que la zone du tableau de bord
      reprend pour que sa barre de défilement soit au bord droit de la fenêtre (01/12/2026) */
