@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="icon-192.png?v=4">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=4">   <!-- icône de l'onglet (navigateur d'ordinateur, 01/12/2026) -->
 <title>MCS Suivi</title>
-<meta name="mcs-build" content="20261207193052">
+<meta name="mcs-build" content="20261210131439">
 <script>
 // Seuils du PC (Paramètres › Seuils) : valeurs par défaut tant qu'ils ne sont pas lus
 let TH = { hg: 80, hr: 60, ht: 45, hn: 55 };   // hn : notification de température (01/12/2026, 55 °C inclus)
@@ -28,7 +28,7 @@ let TH = { hg: 80, hr: 60, ht: 45, hn: 55 };   // hn : notification de températ
     var mine = document.querySelector('meta[name="mcs-build"]').content;
     fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.text(); }).then(function(t){
       var m = t.match(/name="mcs-build" content="([^"]+)"/);
-      if (m && m[1] !== mine && m[1] !== '20261207193052') location.replace(location.pathname + '?b=' + m[1]);
+      if (m && m[1] !== mine && m[1] !== '20261210131439') location.replace(location.pathname + '?b=' + m[1]);
     }).catch(function(){});
   } catch(e) {}
 })();
@@ -513,7 +513,7 @@ async function ensureToken(){
 }
 async function dbGet(path){
   await ensureToken();
-  const r = await fetch(CFG.db + "/" + path + ".json?auth=" + encodeURIComponent(idToken));
+  const r = await fetch(CFG.db + "/" + path + ".json?auth=" + encodeURIComponent(idToken), { cache: "no-store" });   // jamais une liste périmée du cache du navigateur
   if (r.status === 401) { idToken = null; throw new Error("Accès refusé"); }
   if (!r.ok) throw new Error("Erreur " + r.status);
   const t = await r.text(); usageAdd(new TextEncoder().encode(t).length + USAGE_HDR);
@@ -640,10 +640,26 @@ async function openStream(){
   };
   es = one("state", false);
   if (isAdmin()) esSim = one("simState", true); else { simM = {}; mergeMachines(); }
+  // 10/12/2026 : repère de version de la liste des rapports (écrit par le PC à chaque ajout ou suppression) : la liste n'est
+  // relue que quand il change → nouveau rapport ou rapport supprimé visible sans actualiser, sans relecture périodique
+  const rev = (path, k) => {
+    const src = new EventSource(CFG.db + "/" + path + "/_rev.json?auth=" + encodeURIComponent(idToken));
+    src.addEventListener("put", e => {
+      usageAdd((e.data || "").length + 24);
+      let d; try { d = JSON.parse(e.data); } catch(x){ return; }
+      rapRev[k] = d.data;
+      if (rapIdx != null && !rapLoading && rapRev[k] !== rapLoadedRev[k]) rapLoad().then(scheduleRender);
+    });
+    src.onerror = () => src.close();
+    return src;
+  };
+  esRap = [rev("reports", "r")];
+  if (isAdmin()) esRap.push(rev("simReports", "s"));
   // Jeton valable 1 h : on rouvre le flux avec un jeton neuf avant qu'il expire
   clearTimeout(esTimer); esTimer = setTimeout(() => { idToken = null; openStream(); }, Math.max(60000, tokenUntil - Date.now()));
 }
-function closeStream(){ if (es) { es.close(); es = null; } if (esSim) { esSim.close(); esSim = null; } }
+function closeStream(){ if (es) { es.close(); es = null; } if (esSim) { esSim.close(); esSim = null; } esRap.forEach(x => x.close()); esRap = []; }
+let esRap = [], rapRev = {}, rapLoadedRev = {};
 function applyAt(sim, path, data, merge){
   const parts = (path || "/").split("/").filter(Boolean);
   if (!parts.length) { const v = merge ? Object.assign(sim ? simM : realM, data || {}) : (data || {}); if (sim) simM = v; else realM = v; return; }
@@ -1371,7 +1387,7 @@ function card(m, stale){
   else if (!active && m.finished && m.report && m.report.file) {
     const ready = rapFind(m.report.file, m.sim);
     h += '<div class="acts"><button class="rep" data-rap="'+esc(m.key)+'"'+(ready ? '' : ' disabled')+'>'+(ready ? 'Voir le rapport' : 'Rapport en préparation…')+'</button></div>';
-    if (!ready) rapWatch();
+    if (!ready) rapWatch(m.report.file);
   }
   if (stale && m.sim) h += '<div class="note">Simulateur fermé · dernières valeurs reçues il y a '+ago(rxAge(m))+'.</div>';
   if (pending[m.key]) h += '<div class="note">'+esc(pending[m.key])+'</div>';
@@ -1774,7 +1790,7 @@ const sameParc = (a, b) => { const na = normP(a); return na.length > 0 && /\d/.t
 // Fin du cycle : début + durée (heures) ; sert au tri et à la date affichée dans la liste
 const rapEnd = r => (r.d || 0) + (r.h || 0) * 3600e3;
 async function rapLoad(){
-  rapLoading = true; rapDraw();
+  rapLoading = true; rapDraw(); rapLoadedRev = Object.assign({}, rapRev);
   try {
     const [r, sr] = await Promise.all([dbGet("reports"), isAdmin() ? dbGet("simReports") : null]);
     const list = [];
@@ -1784,12 +1800,17 @@ async function rapLoad(){
     rapIdx = list;
   } catch(e){ rapIdx = rapIdx || []; $("rapMsg") && ($("rapMsg").textContent = "⚠ " + friendly(e.message)); }
   rapLoading = false;
+  if (["r", "s"].some(k => rapRev[k] !== rapLoadedRev[k])) setTimeout(() => rapLoad().then(scheduleRender), 300);   // changé pendant la lecture
   whenIdle("rap", () => { if (rapScreen === "list" && $("rapBody") && document.activeElement && document.activeElement.id === "rapSearch") rapRefreshList(); else rapDraw(); });
 }
 // Rapport du cycle qui vient de finir : cherché dans l'index (relu toutes les 10 s tant qu'il n'y est pas)
 function rapFind(file, sim){ return (rapIdx || []).find(r => r.f === file && !!r.sim === !!sim); }
 let rapWatchT = null;
-function rapWatch(){ if (rapWatchT || rapLoading) return; rapWatchT = setTimeout(async () => { rapWatchT = null; if (!document.hidden) { await rapLoad(); scheduleRender(); } }, rapIdx ? 10000 : 300); }
+const rapTries = {};
+function rapWatch(file){
+  if (rapWatchT || rapLoading) return;
+  if (file) { if ((rapTries[file] || 0) >= 30) return; rapTries[file] = (rapTries[file] || 0) + 1; }   // compté par relecture ; rapport supprimé ou jamais envoyé : on n'insiste pas
+  rapWatchT = setTimeout(async () => { rapWatchT = null; if (!document.hidden) { await rapLoad(); scheduleRender(); } }, rapIdx ? 10000 : 300); }
 // Un rapport s'ouvre directement sur son PDF (27/11/2026 : moins de clics, pas d'historique par défaut) ; l'historique de la
 // batterie reste accessible par la ligne « Historique de la batterie » sous l'en-tête, seulement s'il y a d'autres passages
 function rapShow(id){
