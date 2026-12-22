@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="icon-192.png?v=4">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=4">   <!-- icône de l'onglet (navigateur d'ordinateur, 01/12/2026) -->
 <title>MCS Suivi</title>
-<meta name="mcs-build" content="20261222063648">
+<meta name="mcs-build" content="20261222065101">
 <script>
 // Seuils du PC (Paramètres › Seuils) : valeurs par défaut tant qu'ils ne sont pas lus
 let TH = { hg: 80, hr: 60, ht: 45, hn: 55 };   // hn : notification de température (01/12/2026, 55 °C inclus)
@@ -28,7 +28,7 @@ let TH = { hg: 80, hr: 60, ht: 45, hn: 55 };   // hn : notification de températ
     var mine = document.querySelector('meta[name="mcs-build"]').content;
     fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.text(); }).then(function(t){
       var m = t.match(/name="mcs-build" content="([^"]+)"/);
-      if (m && m[1] !== mine && m[1] !== '20261222063648') location.replace(location.pathname + '?b=' + m[1]);
+      if (m && m[1] !== mine && m[1] !== '20261222065101') location.replace(location.pathname + '?b=' + m[1]);
     }).catch(function(){});
   } catch(e) {}
 })();
@@ -498,6 +498,32 @@ function boxOf(el){
   const l = rotA === 90 ? innerHeight - b.bottom : b.top, t = rotA === 90 ? b.left : innerWidth - b.right;
   return { left: l, top: t, width: b.height, height: b.width, right: l + b.height, bottom: t + b.width };
 }
+// Bande du haut qui ne répond plus après une rotation (22/12/2026) : l'iPhone laisse la page décalée de la hauteur de la barre d'état.
+// Rien ne se voit (tout est « fixe »), mais les appuis tombent 59 à 62 points à côté. La page est remise en haut, en vérifiant pendant
+// 2 s (l'iPhone finit de se placer après coup), puis à chaque appui. Jamais pendant une saisie : le clavier décale la page exprès.
+let topShift = null, topRun = 0;
+function topOff(){
+  const f = document.activeElement, v = window.visualViewport;
+  if ((f && /^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName)) || (v && Math.abs(v.scale - 1) > 0.01)) return 0;
+  return Math.max(Math.abs(scrollY), v ? Math.abs(v.offsetTop) : 0, rotA ? 0 : Math.abs(document.body.getBoundingClientRect().top));
+}
+function topFix(hard){
+  const d = topOff(); if (d < 1) { topShift = null; return; }
+  if (hard) {   // déjà « en haut » pour l'iPhone, donc sans effet : page rendue défilable un instant pour l'obliger à se replacer
+    const st = document.body.style, old = st.minHeight; st.minHeight = "calc(100vh + 200px)"; scrollTo(0, 1); scrollTo(0, 0); st.minHeight = old;
+  } else scrollTo(0, 0);
+  topShift = topOff() < 1 ? null : Math.round(d) + " / " + Math.round(scrollY) + " / " + innerHeight + " / " + screen.height;
+}
+function topWatch(){
+  const run = ++topRun, t0 = Date.now(); let n = 0;
+  const step = () => { if (run !== topRun) return; topFix(n++ > 3); if (Date.now() - t0 < 2000) setTimeout(step, 100); }; step();
+}
+if (matchMedia("(pointer:coarse)").matches) {
+  ["orientationchange", "resize", "pageshow", "focusout"].forEach(t => addEventListener(t, topWatch));
+  if (window.visualViewport) visualViewport.addEventListener("resize", topWatch);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) topWatch(); });
+  document.addEventListener("touchstart", () => { if (topOff() >= 1) topWatch(); }, { capture: true, passive: true });
+}
 const pageW = () => rotA ? innerHeight : innerWidth;
 const store = {
   get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } },
@@ -854,7 +880,7 @@ function setDraw(){
     + (isAdmin() ? '<div class="kv"><span>Rôle</span>Administrateur</div>' : '')   // rôle affiché à l'administrateur seulement (30/11/2026)
     + '<button class="out2" id="setOut">Déconnexion</button></div>'
     + (isAdmin() ? shareBox() + usersBox() + consoBox() : '')
-    + '<h3>À propos</h3><div class="box"><div class="kv"><span>Version de l\'appli</span>' + esc((document.querySelector('meta[name="mcs-build"]') || {}).content || "—") + '</div></div>'
+    + '<h3>À propos</h3><div class="box"><div class="kv"><span>Version de l\'appli</span>' + esc((document.querySelector('meta[name="mcs-build"]') || {}).content || "—") + '</div>' + (topShift ? '<div class="kv"><span>Page décalée</span>' + topShift + '</div>' : '') + '</div>'
     + '</div>';
   $("setBack").addEventListener("click", () => v.classList.add("hidden"));
   if ($("appCopy")) $("appCopy").addEventListener("click", async () => {
