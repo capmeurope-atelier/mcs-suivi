@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="icon-192.png?v=4">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=4">   <!-- icône de l'onglet (navigateur d'ordinateur, 01/12/2026) -->
 <title>MCS Suivi</title>
-<meta name="mcs-build" content="20261222114046">
+<meta name="mcs-build" content="20261222120750">
 <script>
 // Seuils du PC (Paramètres › Seuils) : valeurs par défaut tant qu'ils ne sont pas lus
 let TH = { hg: 80, hr: 60, ht: 45, hn: 55 };   // hn : notification de température (01/12/2026, 55 °C inclus)
@@ -28,7 +28,7 @@ let TH = { hg: 80, hr: 60, ht: 45, hn: 55 };   // hn : notification de températ
     var mine = document.querySelector('meta[name="mcs-build"]').content;
     fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.text(); }).then(function(t){
       var m = t.match(/name="mcs-build" content="([^"]+)"/);
-      if (m && m[1] !== mine && m[1] !== '20261222114046') location.replace(location.pathname + '?b=' + m[1]);
+      if (m && m[1] !== mine && m[1] !== '20261222120750') location.replace(location.pathname + '?b=' + m[1]);
     }).catch(function(){});
   } catch(e) {}
 })();
@@ -78,7 +78,7 @@ main{flex:1;min-height:0;display:flex;flex-direction:column}
 .state{display:inline-flex;align-items:center;gap:6px;font:600 14px var(--sans);padding:3px 10px;border-radius:3px}
 .simchip{font:500 11px var(--mono);letter-spacing:.06em;color:#8A5A00;border:1px solid #8A5A00;padding:0 5px}
 .fresh .live{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--ok);margin-right:5px;vertical-align:1px}
-.lk{width:1.15em;height:1.15em;margin-left:6px;vertical-align:-.2em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.lk{width:18px;height:18px;margin-left:8px;vertical-align:-3px;color:var(--muted);flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.state+.lk{margin-left:2px}
 .fresh.bad{color:var(--warn);font-weight:600}.fresh.bad .live{background:var(--warn)}
 #list.old .band .v{opacity:.4}
 .idl{font-size:14.5px;color:#444;margin-top:5px}
@@ -1327,7 +1327,7 @@ function freshTxt(m){
   const la = linkAge(m);
   // 28/11/2026 : « machine muette depuis 07:40 » (une heure, sans ambiguïté avec une durée) ; la veille ou avant : « depuis ven. 07:40 »
   if ((m.running || m.paused) && la > 15000) return '<span class="fresh bad"><span class="live"></span>machine muette depuis ' + (la < 60000 ? Math.round(la/1000) + ' s' : since(Date.now() - la)) + '</span>';
-  return '<span class="fresh"><span class="live"></span>en direct' + linkIcon(m) + '</span>';
+  return '<span class="fresh"><span class="live"></span>en direct</span>';
 }
 // Toutes les secondes : texte de fraîcheur à jour ; carte redessinée quand l'état bascule (boutons, bandeau)
 let lastLiveSig = "";
@@ -1388,7 +1388,7 @@ function card(m, stale){
     }
     glyph = '<svg width="9" height="10" viewBox="0 0 9 10" aria-hidden="true"><path d="M.5 .5h2.6v9H.5zM5.9 .5h2.6v9H5.9z" fill="currentColor"/></svg>';   // ❚❚ pause (29/11/2026, comme le PC)
   }
-  h += '<span class="state" style="color:'+fg+';background:'+bg+'">'+glyph+esc(pill)+'</span>'+freshTxt(m)+(m.sim && !tabsShown ? '<span class="simchip">SIMULATION</span>' : '')+'</div>';
+  h += '<span class="state" style="color:'+fg+';background:'+bg+'">'+glyph+esc(pill)+'</span>'+linkIcon(m)+freshTxt(m)+(m.sim && !tabsShown ? '<span class="simchip">SIMULATION</span>' : '')+'</div>';
   if (ch) {
     const bad = ch.phase === "failed" || ch.phase === "interrupted" || ch.wait;
     let line = ch.line || "";
@@ -1982,7 +1982,7 @@ function pcDraw(){
     if (p.upd && !no) h += '<h3>Mise à jour</h3><div class="box"><div class="row"><b>' + esc(p.upd) + '</b><button class="btn pri" data-act="update"' + dis + '>Installer</button></div><p class="note">MCS Studio se ferme, puis se rouvre à jour. En cas d\'échec, la version actuelle est remise.</p></div>';
     const mk = op && !no ? Object.keys(machines).filter(k => k !== DEMO && (!machines[k].sim || rxAt[k] && !notLive(machines[k]))) : [];   // simulateur éteint : pas montré
     if (mk.length) h += '<h3>Liaison des machines</h3><div class="box ml">' + mk.map(k => { const m = machines[k], bad = notLive(m), wait0 = !rxAt[k] && Date.now() - pageStart < LIVE_MS, fresh = wait0 || bad && p.at - p.since < 60000;   // MCS Studio vient de s'ouvrir : il se reconnecte seul
-      return '<div class="mrow"><i class="' + (wait0 ? "off" : bad ? "w" : "") + '"></i><div class="i">' + esc(m.name) + '<span>' + esc(m.mute ? "récepteur muet : débranchez-le puis rebranchez-le" : pcCo[k] || (fresh ? "connexion…" : bad ? "rien reçu" + (m.lastSeen ? " depuis " + pcAgo(Date.now() - m.lastSeen) : "") : "en direct")) + (!bad && !pcCo[k] && !fresh ? linkIcon(m) : "") + '</span></div>' + (bad && !fresh ? '<button class="btn" data-co="' + esc(k) + '"' + (pcCo[k] || dis ? " disabled" : "") + '>Reconnecter</button>' : '') + '</div>'; }).join("") + '</div>';
+      return '<div class="mrow"><i class="' + (wait0 ? "off" : bad ? "w" : "") + '"></i><div class="i">' + esc(m.name) + (!bad && !fresh ? linkIcon(m) : "") + '<span>' + esc(m.mute ? "récepteur muet : débranchez-le puis rebranchez-le" : pcCo[k] || (fresh ? "connexion…" : bad ? "rien reçu" + (m.lastSeen ? " depuis " + pcAgo(Date.now() - m.lastSeen) : "") : "en direct")) + '</span></div>' + (bad && !fresh ? '<button class="btn" data-co="' + esc(k) + '"' + (pcCo[k] || dis ? " disabled" : "") + '>Reconnecter</button>' : '') + '</div>'; }).join("") + '</div>';
   }
   if (h === pcSig) return;   // rien de changé : l'écran n'est pas redessiné (un appui en cours n'est pas perdu)
   pcSig = h;
