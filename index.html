@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="icon-192.png?v=4">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=4">   <!-- icône de l'onglet (navigateur d'ordinateur, 01/12/2026) -->
 <title>MCS Suivi</title>
-<meta name="mcs-build" content="20261210182257">
+<meta name="mcs-build" content="20261222062109">
 <script>
 // Seuils du PC (Paramètres › Seuils) : valeurs par défaut tant qu'ils ne sont pas lus
 let TH = { hg: 80, hr: 60, ht: 45, hn: 55 };   // hn : notification de température (01/12/2026, 55 °C inclus)
@@ -28,7 +28,7 @@ let TH = { hg: 80, hr: 60, ht: 45, hn: 55 };   // hn : notification de températ
     var mine = document.querySelector('meta[name="mcs-build"]').content;
     fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.text(); }).then(function(t){
       var m = t.match(/name="mcs-build" content="([^"]+)"/);
-      if (m && m[1] !== mine && m[1] !== '20261210182257') location.replace(location.pathname + '?b=' + m[1]);
+      if (m && m[1] !== mine && m[1] !== '20261222062109') location.replace(location.pathname + '?b=' + m[1]);
     }).catch(function(){});
   } catch(e) {}
 })();
@@ -237,44 +237,50 @@ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:d
 #moreMenu button{display:flex;align-items:center;gap:12px;width:100%;height:46px;padding:0 12px;border:0;background:none;font:600 16px var(--sans);color:var(--ink);text-align:left;border-radius:6px}
 #moreMenu button:active{background:#F1F3F6}#moreMenu button.mute{color:var(--muted)}#moreMenu .msep{height:1px;background:var(--rule);margin:4px 8px}
 /* Paramètres (29/11/2026) : notifications, compte, version */
-#setView{position:fixed;inset:0;background:#fff;z-index:16;display:flex;flex-direction:column;max-width:640px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 6px) 12px calc(8px + env(safe-area-inset-bottom));overflow:hidden}
-#setView .scroll{flex:1;min-height:0;overflow:auto;margin:0 -12px;padding:0 12px 12px;-webkit-overflow-scrolling:touch;scrollbar-gutter:stable}
-#setView h3{font:600 13px var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:14px 0 6px}
-#setView h3:first-child{margin-top:4px}
-#setView .box{border:1px solid var(--rule);border-radius:4px;padding:12px}
-#setView .row{display:flex;align-items:center;justify-content:space-between;gap:12px;height:42px}   /* même hauteur avec « Activer » ou « Activées » : rien ne bouge dessous */
-#setView .row b{font:600 17px var(--sans)}
-#setView .note{font-size:13.5px;color:var(--muted);margin:6px 0 0;line-height:1.35}
-#setView .btn{height:42px;padding:0 16px;border-radius:4px;border:1px solid var(--rule);background:#F7F8FA;color:var(--ink);font:600 16px var(--sans);white-space:nowrap}
-#setView .btn.pri{background:var(--blue);border-color:var(--blue);color:#fff}
-#setView .nstate{font:600 15px var(--sans);color:var(--ok);white-space:nowrap}
-#setView .lbl{font-size:14px;color:var(--muted);margin:14px 0 2px;padding-top:12px;border-top:1px solid var(--line)}
-#setView .chk{display:flex;align-items:center;gap:12px;width:100%;min-height:46px;border:0;background:none;padding:0;text-align:left;font:500 16px var(--sans);color:var(--ink)}
-#setView .chk + .chk{border-top:1px solid var(--line)}
-#setView .chk .c{flex:none;width:20px;height:20px;border:1.5px solid #6B7380;border-radius:3px;background:#fff;box-sizing:border-box;display:flex;align-items:center;justify-content:center}
-#setView .chk .c svg{display:none}#setView .chk.on .c svg{display:block}
-#setView .chk.off{color:#9AA1AB}#setView .chk.off .c{border-color:#B9BFC8}#setView .chk.off .c svg path{stroke:#9AA1AB}
-#setView .test{margin-top:12px;border:0;background:none;padding:0;color:var(--blue);font:600 15px var(--sans)}
-#setView .out2{border:0;background:none;padding:0;color:var(--danger);font:600 16px var(--sans);height:40px}
+:is(#setView,#pcView){position:fixed;inset:0;background:#fff;z-index:16;display:flex;flex-direction:column;max-width:640px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 6px) 12px calc(8px + env(safe-area-inset-bottom));overflow:hidden}
+:is(#setView,#pcView) .scroll{flex:1;min-height:0;overflow:auto;margin:0 -12px;padding:0 12px 12px;-webkit-overflow-scrolling:touch;scrollbar-gutter:stable}
+:is(#setView,#pcView) h3{font:600 13px var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:14px 0 6px}
+:is(#setView,#pcView) h3:first-child{margin-top:4px}
+:is(#setView,#pcView) .box{border:1px solid var(--rule);border-radius:4px;padding:12px}
+:is(#setView,#pcView) .row{display:flex;align-items:center;justify-content:space-between;gap:12px;height:42px}   /* même hauteur avec « Activer » ou « Activées » : rien ne bouge dessous */
+:is(#setView,#pcView) .row b{font:600 17px var(--sans)}
+:is(#setView,#pcView) .note{font-size:13.5px;color:var(--muted);margin:6px 0 0;line-height:1.35}
+:is(#setView,#pcView) .btn{height:42px;padding:0 16px;border-radius:4px;border:1px solid var(--rule);background:#F7F8FA;color:var(--ink);font:600 16px var(--sans);white-space:nowrap}
+:is(#setView,#pcView) .btn.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+:is(#setView,#pcView) .nstate{font:600 15px var(--sans);color:var(--ok);white-space:nowrap}
+:is(#setView,#pcView) .lbl{font-size:14px;color:var(--muted);margin:14px 0 2px;padding-top:12px;border-top:1px solid var(--line)}
+:is(#setView,#pcView) .chk{display:flex;align-items:center;gap:12px;width:100%;min-height:46px;border:0;background:none;padding:0;text-align:left;font:500 16px var(--sans);color:var(--ink)}
+:is(#setView,#pcView) .chk + .chk{border-top:1px solid var(--line)}
+:is(#setView,#pcView) .chk .c{flex:none;width:20px;height:20px;border:1.5px solid #6B7380;border-radius:3px;background:#fff;box-sizing:border-box;display:flex;align-items:center;justify-content:center}
+:is(#setView,#pcView) .chk .c svg{display:none}:is(#setView,#pcView) .chk.on .c svg{display:block}
+:is(#setView,#pcView) .chk.off{color:#9AA1AB}:is(#setView,#pcView) .chk.off .c{border-color:#B9BFC8}:is(#setView,#pcView) .chk.off .c svg path{stroke:#9AA1AB}
+:is(#setView,#pcView) .test{margin-top:12px;border:0;background:none;padding:0;color:var(--blue);font:600 15px var(--sans)}
+:is(#setView,#pcView) .out2{border:0;background:none;padding:0;color:var(--danger);font:600 16px var(--sans);height:40px}
 .login .forgot{display:block;margin:14px 0 0;border:0;background:none;padding:0;color:var(--blue);font:600 15px var(--sans)}
 .login .forgot:disabled{color:var(--muted);font-weight:500}
-#setView .qrow{display:flex;align-items:baseline;gap:6px;height:34px;font-size:15px}
-#setView .qrow span{flex:1;color:var(--muted)}
-#setView .qrow b{font:600 16px var(--sans);color:var(--ink)}#setView .qrow b.hi{color:var(--warn)}
-#setView .qrow i{font-style:normal;color:var(--muted)}
-#setView .qbar{height:4px;border-radius:2px;background:var(--line);margin:0 0 8px;overflow:hidden}
-#setView .qbar div{height:100%;background:var(--blue)}#setView .qbar div.hi{background:var(--warn)}
-#setView .urow{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:46px;border:0;background:none;padding:0;text-align:left;font:500 16px var(--sans);color:var(--ink)}
-#setView .urow + .urow{border-top:1px solid var(--line)}
-#setView .urow .um{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#setView .urow .ur{flex:none;font-size:15px;color:var(--muted)}
-#setView .urow:disabled{opacity:1}
-#setView .urow.off .um{color:#9AA1AB}
-#setView .uform{border-top:1px solid var(--line);margin-top:2px;padding-top:4px}
-#setView .uform label{display:block;font:400 14px var(--sans);letter-spacing:0;text-transform:none;color:var(--muted);margin:10px 0 4px}
-#setView .uform input{width:100%;box-sizing:border-box;height:42px;border:1px solid var(--rule);border-radius:4px;padding:0 10px;font:500 16px var(--sans);color:var(--ink);background:#fff}
-#setView .ubtns{display:flex;justify-content:flex-end;gap:10px;margin-top:12px}
-#setView .kv{display:flex;justify-content:space-between;gap:12px;font-size:15px;min-height:30px;align-items:center}#setView .kv span{color:var(--muted)}
+:is(#setView,#pcView) .qrow{display:flex;align-items:baseline;gap:6px;height:34px;font-size:15px}
+:is(#setView,#pcView) .qrow span{flex:1;color:var(--muted)}
+:is(#setView,#pcView) .qrow b{font:600 16px var(--sans);color:var(--ink)}:is(#setView,#pcView) .qrow b.hi{color:var(--warn)}
+:is(#setView,#pcView) .qrow i{font-style:normal;color:var(--muted)}
+:is(#setView,#pcView) .qbar{height:4px;border-radius:2px;background:var(--line);margin:0 0 8px;overflow:hidden}
+:is(#setView,#pcView) .qbar div{height:100%;background:var(--blue)}:is(#setView,#pcView) .qbar div.hi{background:var(--warn)}
+:is(#setView,#pcView) .urow{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:46px;border:0;background:none;padding:0;text-align:left;font:500 16px var(--sans);color:var(--ink)}
+:is(#setView,#pcView) .urow + .urow{border-top:1px solid var(--line)}
+:is(#setView,#pcView) .urow .um{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+:is(#setView,#pcView) .urow .ur{flex:none;font-size:15px;color:var(--muted)}
+:is(#setView,#pcView) .urow:disabled{opacity:1}
+:is(#setView,#pcView) .urow.off .um{color:#9AA1AB}
+:is(#setView,#pcView) .uform{border-top:1px solid var(--line);margin-top:2px;padding-top:4px}
+:is(#setView,#pcView) .uform label{display:block;font:400 14px var(--sans);letter-spacing:0;text-transform:none;color:var(--muted);margin:10px 0 4px}
+:is(#setView,#pcView) .uform input{width:100%;box-sizing:border-box;height:42px;border:1px solid var(--rule);border-radius:4px;padding:0 10px;font:500 16px var(--sans);color:var(--ink);background:#fff}
+:is(#setView,#pcView) .ubtns{display:flex;justify-content:flex-end;gap:10px;margin-top:12px}
+:is(#setView,#pcView) .kv{display:flex;justify-content:space-between;gap:12px;font-size:15px;min-height:30px;align-items:center}:is(#setView,#pcView) .kv span{color:var(--muted)}
+#pcView .st{display:flex;align-items:center;gap:9px;font:600 17px var(--sans)}#pcView .st i,#pcView .mrow>i{width:9px;height:9px;border-radius:50%;background:var(--ok);flex:none}#pcView i.off{background:#9AA1AB !important}#pcView i.w{background:var(--warn) !important}
+#pcView .two{display:flex;gap:8px;margin-top:12px}#pcView .two .btn{flex:1;padding:0 8px}#pcView .btn.dg{background:#fff;border-color:var(--danger);color:var(--danger)}
+#pcView .btn:disabled{background:#F1F3F6;border-color:var(--line);color:#9AA1AB}#pcView .note.bad{color:var(--warn)}
+#pcView .box.ml{padding:4px 12px}#pcView .mrow{display:flex;align-items:center;gap:9px;min-height:52px}#pcView .mrow+.mrow{border-top:1px solid var(--line)}
+#pcView .mrow .i{flex:1;min-width:0;font:600 16px var(--sans)}#pcView .mrow .i span{display:block;font:400 13.5px var(--sans);color:var(--muted);margin-top:1px}#pcView .mrow .btn{height:36px;font-size:15px;padding:0 12px}
+#pcView .pcs{display:flex;gap:8px;margin:4px 0 2px}#pcView .pcs button{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;height:40px;border:1px solid var(--rule);border-radius:4px;background:#F7F8FA;font:600 15px var(--sans);color:var(--ink)}#pcView .pcs button.on{background:var(--blue);border-color:var(--blue);color:#fff}
 #cellView{position:fixed;inset:0;background:#fff;z-index:16;display:flex;flex-direction:column;max-width:640px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 6px) 12px calc(8px + env(safe-area-inset-bottom));overflow:hidden}
 #cellView .lead{font-size:14px;color:var(--muted);margin:0 0 12px}
 #cellView .seg{margin-bottom:14px}#cellView .tsel,#cellView .segrow{display:flex;gap:8px}#cellView .tsel{margin-bottom:8px}
@@ -405,9 +411,9 @@ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:d
 /* Ordinateur (01/12/2026) : Rapports, Paramètres et Recherche de cellule couvrent toute la fenêtre (avant : colonne de
    640 px posée sur le tableau de bord, qu'on voyait encore de chaque côté) ; contenu centré, lisible */
 @media (min-width:1000px){
-  #rapView,#setView,#cellView{max-width:none;padding-left:max(32px,calc(50vw - 560px));padding-right:max(32px,calc(50vw - 560px))}
+  #rapView,:is(#setView,#pcView),#cellView{max-width:none;padding-left:max(32px,calc(50vw - 560px));padding-right:max(32px,calc(50vw - 560px))}
   /* 07/12/2026 : place de la barre réservée (la page ne bouge plus quand la liste s'allonge) et barre au bord droit de la fenêtre */
-  #rapView .rlist,#setView .scroll,#cellView .scroll{margin-right:calc(-1 * max(32px,calc(50vw - 560px)));padding-right:calc(max(32px,calc(50vw - 560px)) - 15px)}   /* - largeur de la barre (Chrome / Edge) : bord droit aligné sur le titre */
+  #rapView .rlist,:is(#setView,#pcView) .scroll,#cellView .scroll{margin-right:calc(-1 * max(32px,calc(50vw - 560px)));padding-right:calc(max(32px,calc(50vw - 560px)) - 15px)}   /* - largeur de la barre (Chrome / Edge) : bord droit aligné sur le titre */
 }
 </style>
 </head>
@@ -443,9 +449,10 @@ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:d
 
 <div id="curBar" class="hidden"></div>
 <div id="rapView" class="hidden"></div>
-<div id="moreMenu" class="hidden"><button id="mCell"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="7.5" width="12" height="13.5" rx="2.5"/><path d="M5.8 7.5V5.8a1.2 1.2 0 0 1 1.2-1.2h0a1.2 1.2 0 0 1 1.2 1.2V7.5zM10.8 7.5V5.8a1.2 1.2 0 0 1 1.2-1.2h0a1.2 1.2 0 0 1 1.2 1.2V7.5z" fill="currentColor" stroke="none"/><path d="M20 5v15.5M18.2 6.8L20 5l1.8 1.8M18.2 18.7L20 20.5l1.8-1.8"/></svg><span>Recherche de cellule</span></button><button id="mSim" class="hidden"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg><span id="mSimT">Simulation</span></button><button id="mSet"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg><span>Paramètres</span></button><button id="mOut" class="hidden"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M9 8l-4 4 4 4M5 12h10"/></svg><span>Déconnexion</span></button></div>
+<div id="moreMenu" class="hidden"><button id="mCell"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="7.5" width="12" height="13.5" rx="2.5"/><path d="M5.8 7.5V5.8a1.2 1.2 0 0 1 1.2-1.2h0a1.2 1.2 0 0 1 1.2 1.2V7.5zM10.8 7.5V5.8a1.2 1.2 0 0 1 1.2-1.2h0a1.2 1.2 0 0 1 1.2 1.2V7.5z" fill="currentColor" stroke="none"/><path d="M20 5v15.5M18.2 6.8L20 5l1.8 1.8M18.2 18.7L20 20.5l1.8-1.8"/></svg><span>Recherche de cellule</span></button><button id="mPc" class="hidden"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="12" rx="1.8"/><path d="M9 20h6M12 16.5V20"/></svg><span>MCS Studio</span></button><button id="mSim" class="hidden"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg><span id="mSimT">Simulation</span></button><button id="mSet"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg><span>Paramètres</span></button><button id="mOut" class="hidden"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M9 8l-4 4 4 4M5 12h10"/></svg><span>Déconnexion</span></button></div>
 <div id="cellView" class="hidden"></div>
 <div id="setView" class="hidden"></div>
+<div id="pcView" class="hidden"></div>
 <div id="rapToast" class="hidden"></div>
 <div id="rapPop" class="hidden"><button id="rapPopDel"><svg width="18" height="20" viewBox="0 0 18 20" aria-hidden="true"><path d="M2 5h14M7 5V3h4v2M4 5l1 13h8l1-13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Supprimer</button></div>
 <div id="pdfView" class="hidden"><div class="ptop"><button class="back" id="pdfBack">‹ Retour</button><b id="pdfTitle"></b><span class="pacts"><button class="ml" id="pdfMail" aria-label="Envoyer le rapport par mail"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g transform="translate(0 -1.5)"><rect x="2.5" y="8" width="19" height="13" rx="2.5"/><path d="M3.5 9.5l8.5 6 8.5-6"/></g></svg></button><button class="share" id="pdfShare" aria-label="Partager"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g transform="translate(0 -1.5)"><path d="M9.5 8H8a2.5 2.5 0 0 0-2.5 2.5v8A2.5 2.5 0 0 0 8 21h8a2.5 2.5 0 0 0 2.5-2.5v-8A2.5 2.5 0 0 0 16 8h-1.5"/><path d="M12 2.5v12M8.8 5.7L12 2.5l3.2 3.2"/></g></svg></button></span></div><button id="pdfHist" class="hidden"></button><div id="pdfPages"></div></div>
@@ -721,7 +728,7 @@ $("moreBtn").addEventListener("click", e => {
   // Utilisateur sur ordinateur (01/12/2026) : ses Paramètres ne contenaient plus que la déconnexion (pas de notifications) : bouton direct
   const userDesk = isDesk() && !isAdmin();
   $("mSet").classList.toggle("hidden", userDesk); $("mOut").classList.toggle("hidden", !userDesk);
-  $("mSim").classList.toggle("hidden", !isAdmin()); $("mSimT").textContent = demoOn ? "Arrêter la simulation" : "Simulation";
+  $("mPc").classList.toggle("hidden", !isAdmin()); $("mSim").classList.toggle("hidden", !isAdmin()); $("mSimT").textContent = demoOn ? "Arrêter la simulation" : "Simulation";
   if (!m.classList.contains("hidden")) return moreClose();
   // Sous le bouton, bord droit aligné sur le sien (01/12/2026 : sur ordinateur, le menu partait au bord de la fenêtre)
   const br = $("moreBtn").getBoundingClientRect();
@@ -729,10 +736,11 @@ $("moreBtn").addEventListener("click", e => {
 });
 document.addEventListener("click", e => { if (!$("moreMenu").contains(e.target)) moreClose(); });
 $("mSet").addEventListener("click", () => { moreClose(); setOpen(); });
+$("mPc").addEventListener("click", () => { moreClose(); pcOpen(); });
 $("mOut").addEventListener("click", () => { moreClose(); doLogout(); });
 async function doLogout(){
   if (!confirm(onPhone() ? "Se déconnecter de ce téléphone ?" : "Se déconnecter de cet ordinateur ?")) return;
-  await pushOff(); store.set("mcs_refresh", null); idToken = null; myRole = null; $("setView").classList.add("hidden"); showLogin();
+  await pushOff(); store.set("mcs_refresh", null); idToken = null; myRole = null; $("setView").classList.add("hidden"); pcClose(); showLogin();
 }
 $("mCell").addEventListener("click", () => { moreClose(); cellOpen(); });
 $("mSim").addEventListener("click", () => { moreClose(); demoSet(!demoOn); });
@@ -1145,7 +1153,7 @@ function dashHtml(keys){
 // Molette n'importe où dans la fenêtre (marges comprises, grand écran) : fait défiler le tableau de bord (01/12/2026)
 addEventListener("wheel", e => {
   const w = document.querySelector("#list .dwrap"); if (!w || e.ctrlKey || w.contains(e.target)) return;
-  if (!$("rapView").classList.contains("hidden") || !$("setView").classList.contains("hidden") || !$("moreMenu").classList.contains("hidden")) return;
+  if (!$("rapView").classList.contains("hidden") || !$("setView").classList.contains("hidden") || pcVis() || !$("moreMenu").classList.contains("hidden")) return;
   w.scrollTop += e.deltaY;
 }, { passive: true });
 // Liaison avec MCS Studio (01/12/2026) : sur ordinateur, le tableau de bord dit si le PC de l'atelier répond
@@ -1750,6 +1758,8 @@ $("mGo").addEventListener("click", async () => {
   const { key, act } = modalCtx; $("modal").classList.add("hidden");
   if (act === "mail") { sendMail(key, modalCtx.file); return; }
   if (act === "share") { doShare(); return; }
+  if (act === "pc") { pcSend(modalCtx.slot, modalCtx.pc); return; }
+  if (act === "connect") { pcCoSend(key); return; }
   if (act === "del") { doDelete(modalCtx.id); return; }
   if (act === "user") { userSetRole(modalCtx.uid, modalCtx.role); return; }
   if (key === DEMO) { pending[key] = "Simulation : rien n'est envoyé. Fin de la simulation."; render(); setTimeout(() => demoSet(false), 2500); return; }
@@ -1779,6 +1789,148 @@ async function waitResult(key, at, n){
   setTimeout(() => waitResult(key, at, n+1), 3000);
 }
 
+
+// ================= MCS Studio à distance (22/12/2026, administrateur) =================
+// Le « veilleur » du PC écoute pcCmd/<PC> et répond dans pc/<PC>, seulement quand on le lui demande : rien n'est échangé
+// quand cet écran est fermé. Écran ouvert : un « ping » toutes les 20 s (≈ 1 ko), sans réponse en 8 s = PC injoignable.
+// Un ordre à la fois ; daté par le serveur, refusé par le PC après 1 min, retiré ici s'il n'est pas pris en 15 s.
+const PC_MAX = { open: 110, close: 50, restart: 150, update: 340 };   // s : au-delà, on n'attend plus le résultat
+const PC_DOING = { open: "Ouverture…", close: "Fermeture…", restart: "Redémarrage…", update: "Mise à jour en cours, 1 à 2 min…" };
+const PC_DONE = { open: "MCS Studio est ouvert.", close: "MCS Studio est fermé.", restart: "MCS Studio a redémarré.", update: "Mise à jour installée." };
+let pcs = null, pcSel = null, pcEs = null, pcTimer = null, pcWait = null, pcMsg = null, pcErr = false, pcHeard = {}, pcAsked = {}, pcCo = {}, pcSig = "";
+const pcVis = () => !$("pcView").classList.contains("hidden");
+const pcId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+function pcOpen(){ if (!isAdmin()) return; pcs = null; pcMsg = null; pcErr = false; pcSig = ""; $("pcView").classList.remove("hidden"); pcDraw(); pcListen(); }
+function pcClose(){ $("pcView").classList.add("hidden"); pcMute(); }
+function pcMute(){ if (pcEs) { pcEs.close(); pcEs = null; } clearInterval(pcTimer); pcTimer = null; }
+async function pcListen(){
+  pcMute(); pcHeard = {}; pcAsked = {};
+  if (document.hidden || !pcVis()) return;
+  pcTimer = setInterval(pcTick, 1000);
+  try { await ensureToken(); } catch(e){ if (e.message === "NOLOGIN") { pcClose(); showLogin(); } else { pcErr = true; pcDraw(); } return; }
+  if (!pcTimer || pcEs) return;
+  const src = pcEs = new EventSource(CFG.db + "/pc.json?auth=" + encodeURIComponent(idToken));
+  let first = true;
+  const on = (e, merge) => {
+    usageAdd((e.data || "").length + 24);
+    let d; try { d = JSON.parse(e.data); } catch(x){ return; }
+    if (!d) return;
+    const seg = d.path.split("/").filter(Boolean);
+    if (!seg.length) pcs = merge ? Object.assign({}, pcs, d.data) : d.data || {};
+    else { pcs = pcs || {}; if (seg.length === 1) { if (d.data === null) delete pcs[seg[0]]; else pcs[seg[0]] = merge ? Object.assign({}, pcs[seg[0]], d.data) : d.data; } }
+    if (!first && seg.length && d.data) pcHeard[seg[0]] = Date.now();   // le premier envoi est l'état gardé en ligne, pas une réponse
+    pcErr = false; pcResult();
+    if (first) { first = false; Object.keys(pcs).forEach(pcPing); }
+    pcDraw();
+  };
+  src.addEventListener("put", e => on(e, false)); src.addEventListener("patch", e => on(e, true));
+  src.addEventListener("auth_revoked", () => { idToken = null; pcListen(); });
+  src.onerror = () => { if (src !== pcEs) return; src.close(); pcEs = null; pcErr = true; pcDraw(); setTimeout(() => { if (pcVis() && !pcEs) pcListen(); }, 5000); };
+}
+function pcPing(slot){
+  if (pcWait) return;   // jamais par-dessus un ordre
+  pcAsked[slot] = Date.now();
+  dbPut("pcCmd/" + slot, { id: pcId(), act: "ping", at: { ".sv": "timestamp" } }).catch(() => { pcErr = true; });
+}
+/** "ok" le PC répond, "no" injoignable, "" en attente de la première réponse */
+function pcLink(slot){ const h = pcHeard[slot] || 0, a = pcAsked[slot] || 0; return pcWait && pcWait.slot === slot && pcWait.taken ? "ok" : a > h && Date.now() - a > 8000 ? "no" : h ? "ok" : ""; }
+function pcTick(){
+  if (!pcVis()) return pcMute();   // écran quitté par une notification
+  if (pcWait) {
+    const s = (Date.now() - pcWait.t) / 1000;
+    if (!pcWait.taken && s > 15) { dbPut("pcCmd/" + pcWait.slot, null).catch(() => {}); pcSay("Le PC n'a pas répondu : rien n'a été fait.", true); pcWait = null; }
+    else if (s > PC_MAX[pcWait.act]) { pcSay("Pas de résultat reçu : vérifiez l'état ci-dessus.", true); pcWait = null; }
+  }
+  else if (pcEs && pcs) for (const k in pcs) if (Date.now() - (pcAsked[k] || 0) > 20000) pcPing(k);
+  // Un message ne reste pas quand l'état a changé depuis, ni au-delà de 30 s (3 min pour un échec)
+  if (pcMsg && (Date.now() - pcMsg.t0 > (pcMsg.bad ? 180000 : 30000) || (pcs && pcs[pcSel] && pcs[pcSel].app !== pcMsg.app))) pcMsg = null;
+  if (tokenUntil < Date.now()) { idToken = null; pcListen(); }
+  pcDraw();
+}
+function pcSay(t, bad){ pcMsg = { t, bad: !!bad, t0: Date.now(), app: pcs && pcs[pcSel] ? pcs[pcSel].app : null }; }
+function pcResult(){
+  if (!pcWait || !pcs) return;
+  const p = pcs[pcWait.slot]; if (!p) return;
+  if (p.busy === pcWait.act) pcWait.taken = true;
+  if (p.last && p.last.id === pcWait.id) {
+    const m = p.last.msg, up = m ? m.charAt(0).toUpperCase() + m.slice(1) + "." : "";
+    pcSay(p.last.ok ? PC_DONE[pcWait.act] + (up ? " " + up : "") : up || "Échec.", !p.last.ok);
+    pcWait = null;
+  }
+}
+async function pcSend(slot, act){
+  if (pcWait) return;
+  pcMsg = null; pcWait = { slot, act, id: pcId(), t: Date.now(), taken: false }; pcDraw();
+  const w = pcWait;
+  try { await dbPut("pcCmd/" + slot, { id: w.id, act, at: { ".sv": "timestamp" }, uid: accountUid() }); }
+  catch(e){ if (pcWait === w) pcWait = null; pcSay("Envoi impossible : " + friendly(e.message), true); pcDraw(); }
+}
+const pcList = a => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " et " + a[a.length - 1];
+function pcAsk(act){
+  const p = pcs && pcs[pcSel]; if (!p || pcWait) return;
+  const cy = p.cyc || [], many = cy.length > 1, who = pcList(cy);
+  const T = { close: ["Fermer MCS Studio ?", "Fermer"], restart: ["Redémarrer MCS Studio ?", "Redémarrer"], update: ["Installer la version " + p.upd + " ?", "Installer"] }[act];
+  let x = act === "close" ? (cy.length ? who + (many ? " sont en cycle : elles continuent seules, mais leurs" : " est en cycle : elle continue seule, mais ses") + " mesures ne seront plus enregistrées jusqu'à la réouverture." : "Plus de suivi ni de notifications jusqu'à la réouverture.")
+    : (cy.length ? who + (many ? " sont en cycle : elles continuent" : " est en cycle : elle continue") + ", le suivi reprend dès la réouverture." : "Il se rouvre tout seul.");
+  if (p.auto) x += act === "close" ? " Le Programme Auto prévu ne partira pas." : " Le Programme Auto prévu est gardé.";
+  modalCtx = { key: null, act: "pc", slot: pcSel, pc: act };
+  $("mTitle").textContent = T[0]; $("mText").textContent = x; $("mList").classList.add("hidden");
+  $("mGo").textContent = T[1]; $("mGo").className = act === "close" ? "go" : "go neutral"; $("mGo").disabled = false; $("modal").classList.remove("hidden");
+}
+// Reconnecter une machine : même ordre que « Connecter » dans MCS Studio
+function pcCoAsk(key){
+  const m = machines[key]; if (!m) return;
+  const o = Object.keys(machines).filter(k => k !== key && k !== DEMO && (machines[k].running || machines[k].paused)).map(k => machines[k].name);
+  if (!o.length) return pcCoSend(key);
+  modalCtx = { key, act: "connect" };
+  $("mTitle").textContent = "Reconnecter " + m.name + " ?"; $("mText").textContent = "La recherche peut couper quelques secondes la liaison de " + pcList(o) + ". Le cycle continue.";
+  $("mList").classList.add("hidden"); $("mGo").textContent = "Reconnecter"; $("mGo").className = "go neutral"; $("mGo").disabled = false; $("modal").classList.remove("hidden");
+}
+async function pcCoSend(key){
+  const at = pcNow(key); pcCo[key] = "demande envoyée…"; pcDraw();
+  const end = (t, s) => { pcCo[key] = t; pcDraw(); setTimeout(() => { if (pcCo[key] === t) { delete pcCo[key]; pcDraw(); } }, s * 1000); };
+  try { await dbPut("commands/" + key, { cmd: "connect", at, uid: accountUid() }); } catch(e){ return end("envoi impossible", 10); }
+  for (let i = 0; i < 8; i++) {
+    await new Promise(r => setTimeout(r, 2500));
+    try { const c = await dbGet("commands/" + key); if (!c || c.at !== at) return end("demande remplacée", 5); if (c.result) return c.result === "ok" ? end("recherche en cours, 3 min au plus", 180) : end(c.result, 15); } catch(e){}
+  }
+  try { await dbPut("commands/" + key, { cmd: "connect", at, result: "annulé : pas de réponse de MCS Studio", done: Date.now() }); } catch(e){}
+  end("pas de réponse, demande annulée", 15);
+}
+const pcDate = t => { const d = new Date(t), z = n => String(n).padStart(2, "0"); return ["dim.", "lun.", "mar.", "mer.", "jeu.", "ven.", "sam."][d.getDay()] + " " + z(d.getDate()) + "/" + z(d.getMonth() + 1) + " " + z(d.getHours()) + ":" + z(d.getMinutes()); };
+function pcDraw(){
+  if (!pcVis()) return;
+  const v = $("pcView"), ks = Object.keys(pcs || {}).sort((a, b) => (pcs[b].at || 0) - (pcs[a].at || 0));
+  if (!pcs || !pcs[pcSel]) pcSel = ks[0] || null;
+  let h = "";
+  if (!pcs) h = '<p class="note">' + (pcErr ? "Pas de connexion Internet." : "Connexion au PC…") + '</p>';
+  else if (!ks.length) h = '<h3>Logiciel</h3><div class="box"><div class="st"><i class="off"></i>Non activé</div><p class="note">À activer sur le PC : Paramètres › Appli téléphone › Contrôle à distance.</p></div>';
+  else {
+    const p = pcs[pcSel], l = pcErr ? "no" : pcLink(pcSel), wait = pcWait && pcWait.slot === pcSel ? pcWait.act : p.busy && l === "ok" ? p.busy : null, dis = wait || pcWait || l !== "ok" ? " disabled" : "";
+    const no = l === "no" && !wait, op = p.app === "open", hung = p.app === "hung";
+    if (ks.length > 1) h += '<div class="pcs">' + ks.slice().sort().map(k => '<button data-pc="' + esc(k) + '" class="' + (k === pcSel ? "on" : "") + '">' + esc(pcs[k].name || k) + '</button>').join("") + '</div>';
+    h += '<h3>Logiciel</h3><div class="box"><div class="st"><i class="' + (wait || no || (!op && !hung) || !l ? "off" : hung ? "w" : "") + '"></i>' + (wait ? PC_DOING[wait] || "En cours…" : pcErr ? "Pas de connexion Internet" : no ? "PC injoignable" : !l ? "Connexion au PC…" : op ? "Ouvert" : hung ? "Ne répond plus" : "Fermé") + '</div>'
+      + '<div class="kv" style="margin-top:8px"><span>Version</span>' + esc(p.v || "—") + '</div>'
+      + '<div class="kv"><span>' + (no ? "Dernière réponse" : op ? "Ouvert depuis" : hung ? "Bloqué depuis" : "Fermé depuis") + '</span>' + ((no ? p.at : p.since) ? pcDate(no ? p.at : p.since) : "—") + '</div>'
+      + '<div class="two">' + (op || hung ? '<button class="btn" data-act="restart"' + dis + '>Redémarrer</button><button class="btn dg" data-act="close"' + dis + '>Fermer</button>' : '<button class="btn pri" data-act="open"' + dis + '>Ouvrir</button>') + '</div>'
+      + (no && !pcErr ? '<p class="note">Il est éteint, sans Internet, ou sa session Windows est fermée.</p>' : pcMsg && !wait ? '<p class="note' + (pcMsg.bad ? " bad" : "") + '">' + esc(pcMsg.t) + '</p>' : '') + '</div>';
+    if (p.upd && !no) h += '<h3>Mise à jour</h3><div class="box"><div class="row"><b>' + esc(p.upd) + '</b><button class="btn pri" data-act="update"' + dis + '>Installer</button></div><p class="note">MCS Studio se ferme, puis se rouvre à jour. En cas d\'échec, la version actuelle est remise.</p></div>';
+    const mk = op && !no ? Object.keys(machines).filter(k => k !== DEMO) : [];
+    if (mk.length) h += '<h3>Liaison des machines</h3><div class="box ml">' + mk.map(k => { const m = machines[k], bad = notLive(m), fresh = bad && p.at - p.since < 60000;   // MCS Studio vient de s'ouvrir : il se reconnecte seul
+      return '<div class="mrow"><i class="' + (bad ? "w" : "") + '"></i><div class="i">' + esc(m.name) + '<span>' + esc(pcCo[k] || (fresh ? "connexion…" : bad ? "rien reçu" + (m.lastSeen ? " depuis " + pcAgo(Date.now() - m.lastSeen) : "") : "en direct")) + '</span></div>' + (bad && !fresh ? '<button class="btn" data-co="' + esc(k) + '"' + (pcCo[k] || dis ? " disabled" : "") + '>Reconnecter</button>' : '') + '</div>'; }).join("") + '</div>';
+  }
+  if (h === pcSig) return;   // rien de changé : l'écran n'est pas redessiné (un appui en cours n'est pas perdu)
+  pcSig = h;
+  const sc = v.querySelector(".scroll"), top = sc ? sc.scrollTop : 0;
+  v.innerHTML = '<div class="rtop"><button class="back" id="pcBack">‹ Retour</button><h2>MCS Studio</h2></div><div class="scroll">' + h + '</div>';
+  v.querySelector(".scroll").scrollTop = top;
+  $("pcBack").addEventListener("click", pcClose);
+  v.querySelectorAll("[data-act]").forEach(b => b.addEventListener("click", () => b.dataset.act === "open" ? pcSend(pcSel, "open") : pcAsk(b.dataset.act)));
+  v.querySelectorAll("[data-co]").forEach(b => b.addEventListener("click", () => pcCoAsk(b.dataset.co)));
+  v.querySelectorAll("[data-pc]").forEach(b => b.addEventListener("click", () => { pcSel = b.dataset.pc; pcMsg = null; pcDraw(); }));
+}
+const pcAgo = ms => { const m = Math.max(0, Math.floor(ms / 60000)); return m < 1 ? "moins d'1 min" : m < 60 ? m + " min" : m < 2880 ? Math.floor(m / 60) + " h" : Math.floor(m / 1440) + " jours"; };
+document.addEventListener("visibilitychange", () => { if (document.hidden) pcMute(); else if (pcVis()) pcListen(); });
 
 // ================= Rapports (26/11/2026) : tous les rapports archivés par le PC dans Firebase, même PC éteint =================
 let rapIdx = null, rapQ = "", rapF = 0, rapLoading = false, rapScreen = "list", rapParc = null;
@@ -2175,7 +2327,7 @@ $("rapBtn").addEventListener("click", rapOpen);
   pushCheck();
 })();
 function openMachine(key){
-  ["rapView", "pdfView", "cellView", "setView"].forEach(id => { const el = $(id); if (el) el.classList.add("hidden"); });
+  ["rapView", "pdfView", "cellView", "setView", "pcView"].forEach(id => { const el = $(id); if (el) el.classList.add("hidden"); });
   selected = key; store.set("mcs_sel", key); try { render(); } catch(e){}
 }
 </script>
