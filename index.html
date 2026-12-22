@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="icon-192.png?v=4">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=4">   <!-- icône de l'onglet (navigateur d'ordinateur, 01/12/2026) -->
 <title>MCS Suivi</title>
-<meta name="mcs-build" content="20261222124215">
+<meta name="mcs-build" content="20261222124913">
 <script>
 // Seuils du PC (Paramètres › Seuils) : valeurs par défaut tant qu'ils ne sont pas lus
 let TH = { hg: 80, hr: 60, ht: 45, hn: 55 };   // hn : notification de température (01/12/2026, 55 °C inclus)
@@ -28,7 +28,7 @@ let TH = { hg: 80, hr: 60, ht: 45, hn: 55 };   // hn : notification de températ
     var mine = document.querySelector('meta[name="mcs-build"]').content;
     fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.text(); }).then(function(t){
       var m = t.match(/name="mcs-build" content="([^"]+)"/);
-      if (m && m[1] !== mine && m[1] !== '20261222124215') location.replace(location.pathname + '?b=' + m[1]);
+      if (m && m[1] !== mine && m[1] !== '20261222124913') location.replace(location.pathname + '?b=' + m[1]);
     }).catch(function(){});
   } catch(e) {}
 })();
@@ -2390,8 +2390,42 @@ $("rapBtn").addEventListener("click", rapOpen);
   // Hors ligne (29/11/2026) : le compte reste connu ; l'appli s'ouvre quand même (recherche de cellule, « téléphone hors ligne »)
   try { await ensureToken(); showApp(); } catch(e){ if (e && e.message === "NOLOGIN") showLogin(); else showApp(); }
   const m0 = new URLSearchParams(location.search).get("m"); if (m0) openMachine(m0);
+  updReturn();
   pushCheck();
 })();
+// ---------- mise à jour pendant que l'appli est ouverte (22/12/2026) ----------
+// version.txt (14 octets, sur GitHub : rien sur Firebase) est lu toutes les 30 s et au retour dans l'appli. Nouvelle version : l'appli se
+// recharge seule et revient sur le même écran, mais jamais pendant un geste, une saisie, un rapport ouvert, un message ou un ordre en cours.
+const BUILD = document.querySelector('meta[name="mcs-build"]').content;
+let newBuild = null, lastTouch = 0;
+["touchstart", "pointerdown", "keydown", "wheel"].forEach(t => addEventListener(t, () => { lastTouch = Date.now(); }, { capture: true, passive: true }));
+const shown = id => { const el = $(id); return !!el && !el.classList.contains("hidden"); };
+function updCalm(){
+  const a = document.activeElement;
+  return !document.hidden && !fingerBusy() && Date.now() - lastTouch > 3000 && !(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))
+    && !["modal", "moreMenu", "pdfView", "cellView", "setView", "rapPop", "curBar"].some(shown) && !Object.keys(pending).length && !Object.keys(pcCo).length && !pcWait;
+}
+async function updCheck(){
+  if (document.hidden || newBuild || !/^\d{14}$/.test(BUILD)) return;
+  try {
+    const v = (await (await fetch("version.txt?x=" + Date.now(), { cache: "no-store" })).text()).trim();
+    if (/^\d{14}$/.test(v) && v > BUILD && sessionStorage.getItem("mcs_upd") !== v) newBuild = v;   // déjà essayée sans succès : pas de rechargement en boucle
+  } catch(e){}
+  updApply();
+}
+function updApply(){
+  if (!newBuild || !updCalm()) return;
+  try { sessionStorage.setItem("mcs_upd", newBuild); sessionStorage.setItem("mcs_ret", shown("pcView") ? "pc" : shown("rapView") ? "rap" : ""); } catch(e){ return; }
+  location.replace(location.pathname + "?b=" + newBuild);
+}
+setInterval(updCheck, 30000); setInterval(updApply, 1000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) updCheck(); });
+// Après la mise à jour : même écran qu'avant
+async function updReturn(){
+  let r = null; try { r = sessionStorage.getItem("mcs_ret"); sessionStorage.removeItem("mcs_ret"); } catch(e){}
+  if (r === "rap") rapOpen();
+  if (r === "pc") for (let i = 0; i < 25; i++) { if (isAdmin()) { pcOpen(); return; } await new Promise(k => setTimeout(k, 200)); }
+}
 function openMachine(key){
   ["rapView", "pdfView", "cellView", "setView", "pcView"].forEach(id => { const el = $(id); if (el) el.classList.add("hidden"); });
   selected = key; store.set("mcs_sel", key); try { render(); } catch(e){}

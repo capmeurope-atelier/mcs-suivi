@@ -1,7 +1,7 @@
 // MCS Suivi : copie de l'appli sur le téléphone (29/11/2026), pour l'ouvrir même sans réseau.
 // Page : réseau d'abord (toujours la dernière version publiée), copie si hors ligne. Fichiers fixes : copie d'abord.
 // Polices : copie, rafraîchie en arrière-plan. Firebase (mesures, rapports) : jamais mis en copie ici.
-const V = "mcs-20261222124215";
+const V = "mcs-20261222124913";
 const CORE = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "pdfjs/pdf.min.js", "pdfjs/pdf.worker.min.js"];
 const FONTS = "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@400;500;600;700&display=swap";
 // Polices mises en copie dès l'installation (sinon, hors ligne, l'appli s'affiche dans la police du téléphone)
@@ -19,6 +19,7 @@ self.addEventListener("fetch", e => {
   const u = new URL(r.url);
   const fonts = u.hostname === "fonts.googleapis.com" || u.hostname === "fonts.gstatic.com";
   if (u.origin !== self.location.origin && !fonts) return;
+  if (/version\.txt$/.test(u.pathname)) return;   // n° de version en ligne : jamais de copie
   const page = r.mode === "navigate" || (u.origin === self.location.origin && /(\/|index\.html)$/.test(u.pathname));
   if (page) {
     e.respondWith(fetch(r).then(res => { if (res.ok) { const c = res.clone(); caches.open(V).then(k => k.put("index.html", c)); } return res; })
