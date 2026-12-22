@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="icon-192.png?v=4">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=4">   <!-- icône de l'onglet (navigateur d'ordinateur, 01/12/2026) -->
 <title>MCS Suivi</title>
-<meta name="mcs-build" content="20261222065101">
+<meta name="mcs-build" content="20261222101132">
 <script>
 // Seuils du PC (Paramètres › Seuils) : valeurs par défaut tant qu'ils ne sont pas lus
 let TH = { hg: 80, hr: 60, ht: 45, hn: 55 };   // hn : notification de température (01/12/2026, 55 °C inclus)
@@ -28,7 +28,7 @@ let TH = { hg: 80, hr: 60, ht: 45, hn: 55 };   // hn : notification de températ
     var mine = document.querySelector('meta[name="mcs-build"]').content;
     fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.text(); }).then(function(t){
       var m = t.match(/name="mcs-build" content="([^"]+)"/);
-      if (m && m[1] !== mine && m[1] !== '20261222065101') location.replace(location.pathname + '?b=' + m[1]);
+      if (m && m[1] !== mine && m[1] !== '20261222101132') location.replace(location.pathname + '?b=' + m[1]);
     }).catch(function(){});
   } catch(e) {}
 })();
@@ -40,6 +40,7 @@ let TH = { hg: 80, hr: 60, ht: 45, hn: 55 };   // hn : notification de températ
    La couleur ne sert qu'à dire quelque chose : tension / courant / température, décharge / restauration, état. */
 :root{--sat:env(safe-area-inset-top);--sab:env(safe-area-inset-bottom);--bg:#fff;--card:#fff;--ink:#1F2A37;--rule:#C9CED6;--line:#DDE1E6;--text:#1F2A37;--muted:#5E6875;--volt:#2F64A8;--amp:#B86A28;--temp:#7556A8;--ok:#178A4C;--okSoft:#EAF5EE;--warn:#8A5A00;--warnSoft:#FBF1DE;--danger:#C42F24;--dangerSoft:#FBEAE8;--blue:#1F5FA8;--ampCell:#F7E6D8;--voltCell:#E3EBF6;--sans:'IBM Plex Sans Condensed',system-ui,sans-serif;--mono:'IBM Plex Sans Condensed',system-ui,sans-serif}
 *{box-sizing:border-box}
+input:focus::placeholder{color:transparent}
 /* Rotation bloquée sur téléphone (22/12/2026) : l'iPhone ne permet pas à une page web de la verrouiller. Téléphone couché,
    la page est tournée d'autant dans l'autre sens : elle garde sa taille et sa disposition, comme une appli verrouillée. */
 html.rot{overflow:hidden;--sat:max(env(safe-area-inset-left),env(safe-area-inset-right));--sab:min(34px,var(--sat))}
@@ -1318,7 +1319,7 @@ function freshTxt(m){
   const la = linkAge(m);
   // 28/11/2026 : « machine muette depuis 07:40 » (une heure, sans ambiguïté avec une durée) ; la veille ou avant : « depuis ven. 07:40 »
   if ((m.running || m.paused) && la > 15000) return '<span class="fresh bad"><span class="live"></span>machine muette depuis ' + (la < 60000 ? Math.round(la/1000) + ' s' : since(Date.now() - la)) + '</span>';
-  return '<span class="fresh"><span class="live"></span>en direct</span>';
+  return '<span class="fresh"><span class="live"></span>en direct' + (m.wire === undefined ? "" : m.wire ? " · filaire" : " · Bluetooth") + '</span>';
 }
 // Toutes les secondes : texte de fraîcheur à jour ; carte redessinée quand l'état bascule (boutons, bandeau)
 let lastLiveSig = "";
@@ -1935,8 +1936,9 @@ function pcAsk(act){
 // Reconnecter une machine : même ordre que « Connecter » dans MCS Studio
 function pcCoAsk(key){
   const m = machines[key]; if (!m) return;
-  const o = Object.keys(machines).filter(k => k !== key && k !== DEMO && (machines[k].running || machines[k].paused)).map(k => machines[k].name);
-  if (!o.length) return pcCoSend(key);
+  // Par câble : aucune recherche, l'autre machine ne risque rien. Une autre machine par câble non plus.
+  const o = Object.keys(machines).filter(k => k !== key && k !== DEMO && !machines[k].sim === !m.sim && !machines[k].wire && !notLive(machines[k]) && (machines[k].running || machines[k].paused)).map(k => machines[k].name);
+  if (m.wire || !o.length) return pcCoSend(key);
   modalCtx = { key, act: "connect" };
   $("mTitle").textContent = "Reconnecter " + m.name + " ?"; $("mText").textContent = "La recherche peut couper quelques secondes la liaison de " + pcList(o) + ". Le cycle continue.";
   $("mList").classList.add("hidden"); $("mGo").textContent = "Reconnecter"; $("mGo").className = "go neutral"; $("mGo").disabled = false; $("modal").classList.remove("hidden");
@@ -1947,7 +1949,7 @@ async function pcCoSend(key){
   try { await dbPut("commands/" + key, { cmd: "connect", at, uid: accountUid() }); } catch(e){ return end("envoi impossible", 10); }
   for (let i = 0; i < 8; i++) {
     await new Promise(r => setTimeout(r, 2500));
-    try { const c = await dbGet("commands/" + key); if (!c || c.at !== at) return end("demande remplacée", 5); if (c.result) return c.result === "ok" ? end("recherche en cours, 3 min au plus", 180) : end(c.result, 15); } catch(e){}
+    try { const c = await dbGet("commands/" + key); if (!c || c.at !== at) return end("demande remplacée", 5); if (c.result) return c.result === "ok" ? end(machines[key] && machines[key].wire ? "connexion par câble…" : "recherche en cours, 3 min au plus", machines[key] && machines[key].wire ? 15 : 180) : end(c.result, 15); } catch(e){}
   }
   try { await dbPut("commands/" + key, { cmd: "connect", at, result: "annulé : pas de réponse de MCS Studio", done: Date.now() }); } catch(e){}
   end("pas de réponse, demande annulée", 15);
@@ -1968,11 +1970,11 @@ function pcDraw(){
       + '<div class="kv" style="margin-top:8px"><span>Version</span>' + esc(p.v || "—") + '</div>'
       + '<div class="kv"><span>' + (no ? "Dernière réponse" : op ? "Ouvert depuis" : hung ? "Bloqué depuis" : "Fermé depuis") + '</span>' + ((no ? p.at : p.since) ? pcDate(no ? p.at : p.since) : "—") + '</div>'
       + '<div class="two">' + (op || hung ? '<button class="btn" data-act="restart"' + dis + '>Redémarrer</button><button class="btn dg" data-act="close"' + dis + '>Fermer</button>' : '<button class="btn pri" data-act="open"' + dis + '>Ouvrir</button>') + '</div>'
-      + (no && !pcErr ? '<p class="note">Il est éteint, sans Internet, ou sa session Windows est fermée.</p>' : pcMsg && !wait ? '<p class="note' + (pcMsg.bad ? " bad" : "") + '">' + esc(pcMsg.t) + '</p>' : '') + '</div>';
+      + (no && !pcErr ? '<p class="note">Il est éteint, sans Internet, ou sa session Windows est fermée.</p>' : p.warn && op && !wait ? '<p class="note bad">Machines non reçues : ' + esc(p.warn) + '.</p>' : pcMsg && !wait ? '<p class="note' + (pcMsg.bad ? " bad" : "") + '">' + esc(pcMsg.t) + '</p>' : '') + '</div>';
     if (p.upd && !no) h += '<h3>Mise à jour</h3><div class="box"><div class="row"><b>' + esc(p.upd) + '</b><button class="btn pri" data-act="update"' + dis + '>Installer</button></div><p class="note">MCS Studio se ferme, puis se rouvre à jour. En cas d\'échec, la version actuelle est remise.</p></div>';
-    const mk = op && !no ? Object.keys(machines).filter(k => k !== DEMO) : [];
-    if (mk.length) h += '<h3>Liaison des machines</h3><div class="box ml">' + mk.map(k => { const m = machines[k], bad = notLive(m), fresh = bad && p.at - p.since < 60000;   // MCS Studio vient de s'ouvrir : il se reconnecte seul
-      return '<div class="mrow"><i class="' + (bad ? "w" : "") + '"></i><div class="i">' + esc(m.name) + '<span>' + esc(pcCo[k] || (fresh ? "connexion…" : bad ? "rien reçu" + (m.lastSeen ? " depuis " + pcAgo(Date.now() - m.lastSeen) : "") : "en direct")) + '</span></div>' + (bad && !fresh ? '<button class="btn" data-co="' + esc(k) + '"' + (pcCo[k] || dis ? " disabled" : "") + '>Reconnecter</button>' : '') + '</div>'; }).join("") + '</div>';
+    const mk = op && !no ? Object.keys(machines).filter(k => k !== DEMO && (!machines[k].sim || rxAt[k] && !notLive(machines[k]))) : [];   // simulateur éteint : pas montré
+    if (mk.length) h += '<h3>Liaison des machines</h3><div class="box ml">' + mk.map(k => { const m = machines[k], bad = notLive(m), wait0 = !rxAt[k] && Date.now() - pageStart < LIVE_MS, fresh = wait0 || bad && p.at - p.since < 60000;   // MCS Studio vient de s'ouvrir : il se reconnecte seul
+      return '<div class="mrow"><i class="' + (wait0 ? "off" : bad ? "w" : "") + '"></i><div class="i">' + esc(m.name) + '<span>' + esc(pcCo[k] || (fresh ? "connexion…" : bad ? "rien reçu" + (m.lastSeen ? " depuis " + pcAgo(Date.now() - m.lastSeen) : "") : "en direct" + (m.wire === undefined ? "" : m.wire ? " · filaire" : " · Bluetooth"))) + '</span></div>' + (bad && !fresh ? '<button class="btn" data-co="' + esc(k) + '"' + (pcCo[k] || dis ? " disabled" : "") + '>Reconnecter</button>' : '') + '</div>'; }).join("") + '</div>';
   }
   if (h === pcSig) return;   // rien de changé : l'écran n'est pas redessiné (un appui en cours n'est pas perdu)
   pcSig = h;
