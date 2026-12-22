@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="icon-192.png?v=4">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=4">   <!-- icône de l'onglet (navigateur d'ordinateur, 01/12/2026) -->
 <title>MCS Suivi</title>
-<meta name="mcs-build" content="20261222062109">
+<meta name="mcs-build" content="20261222063648">
 <script>
 // Seuils du PC (Paramètres › Seuils) : valeurs par défaut tant qu'ils ne sont pas lus
 let TH = { hg: 80, hr: 60, ht: 45, hn: 55 };   // hn : notification de température (01/12/2026, 55 °C inclus)
@@ -28,7 +28,7 @@ let TH = { hg: 80, hr: 60, ht: 45, hn: 55 };   // hn : notification de températ
     var mine = document.querySelector('meta[name="mcs-build"]').content;
     fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.text(); }).then(function(t){
       var m = t.match(/name="mcs-build" content="([^"]+)"/);
-      if (m && m[1] !== mine && m[1] !== '20261222062109') location.replace(location.pathname + '?b=' + m[1]);
+      if (m && m[1] !== mine && m[1] !== '20261222063648') location.replace(location.pathname + '?b=' + m[1]);
     }).catch(function(){});
   } catch(e) {}
 })();
@@ -38,12 +38,18 @@ let TH = { hg: 80, hr: 60, ht: 45, hn: 55 };   // hn : notification de températ
 <style>
 /* Style « instrument » : filets fins, texte et chiffres en IBM Plex Sans Condensed (chiffres de largeur égale, zéro sans point : demande atelier 26/11).
    La couleur ne sert qu'à dire quelque chose : tension / courant / température, décharge / restauration, état. */
-:root{--bg:#fff;--card:#fff;--ink:#1F2A37;--rule:#C9CED6;--line:#DDE1E6;--text:#1F2A37;--muted:#5E6875;--volt:#2F64A8;--amp:#B86A28;--temp:#7556A8;--ok:#178A4C;--okSoft:#EAF5EE;--warn:#8A5A00;--warnSoft:#FBF1DE;--danger:#C42F24;--dangerSoft:#FBEAE8;--blue:#1F5FA8;--ampCell:#F7E6D8;--voltCell:#E3EBF6;--sans:'IBM Plex Sans Condensed',system-ui,sans-serif;--mono:'IBM Plex Sans Condensed',system-ui,sans-serif}
+:root{--sat:env(safe-area-inset-top);--sab:env(safe-area-inset-bottom);--bg:#fff;--card:#fff;--ink:#1F2A37;--rule:#C9CED6;--line:#DDE1E6;--text:#1F2A37;--muted:#5E6875;--volt:#2F64A8;--amp:#B86A28;--temp:#7556A8;--ok:#178A4C;--okSoft:#EAF5EE;--warn:#8A5A00;--warnSoft:#FBF1DE;--danger:#C42F24;--dangerSoft:#FBEAE8;--blue:#1F5FA8;--ampCell:#F7E6D8;--voltCell:#E3EBF6;--sans:'IBM Plex Sans Condensed',system-ui,sans-serif;--mono:'IBM Plex Sans Condensed',system-ui,sans-serif}
 *{box-sizing:border-box}
+/* Rotation bloquée sur téléphone (22/12/2026) : l'iPhone ne permet pas à une page web de la verrouiller. Téléphone couché,
+   la page est tournée d'autant dans l'autre sens : elle garde sa taille et sa disposition, comme une appli verrouillée. */
+html.rot{overflow:hidden;--sat:max(env(safe-area-inset-left),env(safe-area-inset-right));--sab:min(34px,var(--sat))}
+html.rot body{position:fixed;left:50%;top:50%;width:100vh;width:100dvh;height:100vw;height:100dvw;transform:translate(-50%,-50%) rotate(-90deg)}
+html.rot #appView{height:100%}
+html.rot.rotd body{transform:translate(-50%,-50%) rotate(90deg)}
 html,body{margin:0;overflow-x:hidden;background:#fff;color:var(--text);font-family:var(--sans);font-variant-numeric:tabular-nums;-webkit-text-size-adjust:100%}
 /* iPhone (iOS 26) : le système floute une bande sous l'heure et la batterie, même hors de la barre d'état.
    Rien d'écrit dans cette bande : la page commence par les onglets, un peu plus bas ; « Mis à jour » passe en bas. */
-#appView{position:fixed;inset:0;background:#fff;height:100vh;height:100dvh;display:flex;flex-direction:column;max-width:640px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 6px) 12px calc(4px + env(safe-area-inset-bottom))}
+#appView{position:fixed;inset:0;background:#fff;height:100vh;height:100dvh;display:flex;flex-direction:column;max-width:640px;margin:0 auto;padding:calc(var(--sat) + 6px) 12px calc(4px + var(--sab))}
 header{display:flex;align-items:center;justify-content:space-between;padding:6px 4px 0;gap:8px;order:9}
 header .sub{font-size:12px;color:var(--muted)}
 .link{border:0;background:none;color:var(--muted);font:600 13px var(--sans);padding:6px 2px}
@@ -56,7 +62,7 @@ header .sub{font-size:12px;color:var(--muted)}
 #moreBtn{width:39px;margin-right:7.5px;color:var(--ink)}
 .tabs{display:flex;gap:0;min-width:0}
 .tabs.many button{font-size:15px;gap:5px}.tabs.many .sim{font-size:10px}
-@media (max-width:370px){.tabs.many button{font-size:13px;gap:3px;padding:0 1px}.tabs.many .dot{width:6px;height:6px}.tabs.many .sim{font-size:9px;letter-spacing:0}}
+@media (max-width:370px),(max-height:370px) and (max-width:959px) and (orientation:landscape){.tabs.many button{font-size:13px;gap:3px;padding:0 1px}.tabs.many .dot{width:6px;height:6px}.tabs.many .sim{font-size:9px;letter-spacing:0}}
 .fresh{font:400 12px var(--mono);color:var(--muted);margin-left:auto;white-space:nowrap}
 .tabs button{flex:1;min-width:0;border:0;background:none;border-radius:0;height:40px;font:600 17px var(--sans);color:#8A8A8A;display:flex;align-items:center;justify-content:flex-start;gap:7px;white-space:nowrap;overflow:hidden;padding:0 2px}
 .tabs button.on{color:var(--ink);box-shadow:inset 0 -3px 0 var(--blue)}
@@ -90,7 +96,7 @@ main{flex:1;min-height:0;display:flex;flex-direction:column}
 .band .c.hot{color:var(--danger);white-space:nowrap;letter-spacing:-.2px}
 /* Résultat (30/11/2026) : « CAPACITÉ RÉSIDUELLE » touchait le filet (et le dépassait sur les petits iPhone) : colonne du milieu plus large */
 .band.res3{grid-template-columns:1fr 1.3fr 1fr}
-@media (max-width:360px){.band.res3{grid-template-columns:1fr 1.45fr 1fr}.band.res3 .l{font-size:9.5px;letter-spacing:.03em}}
+@media (max-width:360px),(max-height:360px) and (max-width:959px) and (orientation:landscape){.band.res3{grid-template-columns:1fr 1.45fr 1fr}.band.res3 .l{font-size:9.5px;letter-spacing:.03em}}
 canvas{position:absolute;inset:0;width:100%;height:100%;display:block;background:#fff;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .steps{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:0;margin-top:8px;align-items:stretch;border-top:1px solid var(--rule)}
 .step{min-width:0;display:flex;flex-direction:column;border-left:1px solid var(--line);position:relative}
@@ -132,7 +138,7 @@ input:focus{outline:2px solid var(--blue);outline-offset:-1px}
 .err{color:var(--danger);font-size:14px;margin-top:10px;min-height:20px}
 .empty{text-align:center;color:var(--muted);margin-top:20vh;font-size:15px}
 .modal{position:fixed;inset:0;background:rgba(17,17,17,.45);display:flex;align-items:flex-end;justify-content:center;z-index:30}
-.sheet{background:#fff;width:100%;max-width:520px;border-radius:12px 12px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+.sheet{background:#fff;width:100%;max-width:520px;border-radius:12px 12px 0 0;padding:18px 16px calc(18px + var(--sab))}
 .sheet h2{margin:0 0 4px;font-size:20px;font-weight:700}
 /* Ordinateur (01/12/2026) : fenêtre au centre de l'écran, pas collée en bas comme sur le téléphone */
 @media (min-width:1000px){.modal{align-items:center}.sheet{border-radius:12px;padding:22px 22px 20px;box-shadow:0 12px 40px rgba(0,0,0,.25)}}
@@ -154,7 +160,8 @@ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:d
 #curBar .t span{color:var(--muted);font-weight:500}
 #curBar .vals{display:flex;gap:18px;margin-top:3px;font:700 22px var(--sans);font-variant-numeric:tabular-nums}
 #curBar .vals small{font-size:14px;margin-left:2px}
-@media (max-height:720px){
+/* téléphone couché = page tournée (html.rot) : sa hauteur est la largeur de l'écran */
+@media (max-height:720px) and (orientation:portrait),(max-height:720px) and (min-width:960px),(max-width:720px) and (orientation:landscape){
   .res{padding:5px 8px;margin-top:7px}.res .t{font-size:16px}.res .s{font-size:12px}
   .band .v{font-size:21px}.band .v small{font-size:13px}.band .l,.band .c{font-size:10.5px}
   .chartbox{min-height:170px}
@@ -163,7 +170,7 @@ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:d
   .acts button{height:40px}
 }
 .rapbtn{color:var(--ink)}
-#rapView{position:fixed;inset:0;background:#fff;z-index:15;display:flex;flex-direction:column;max-width:640px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 6px) 12px calc(8px + env(safe-area-inset-bottom))}
+#rapView{position:fixed;inset:0;background:#fff;z-index:15;display:flex;flex-direction:column;max-width:640px;margin:0 auto;padding:calc(var(--sat) + 6px) 12px calc(8px + var(--sab))}
 .rtop{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--rule);height:41px;margin-bottom:10px}   /* même hauteur que la barre des onglets (40 + filet) : filet et textes au même niveau sur tous les écrans (29/11/2026) */
 .rtop .back{border:0;background:none;color:var(--blue);font:600 17px var(--sans);padding:0 6px 0 0;display:flex;align-items:center;gap:2px;height:40px}
 .rtop h2{flex:1;margin:0;font-size:19px;font-weight:700;text-align:center;padding-right:58px}
@@ -209,11 +216,11 @@ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:d
 .blab{overflow:hidden}.bars{margin-top:30px !important}
 .bars .th{z-index:2}.bars .th i{background:#fff;padding:0 3px}
 /* Suivi de l'envoi par mail : bandeau en haut de l'écran Rapports, visible quel que soit le défilement */
-#rapToast{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 52px);z-index:31;max-width:616px;margin:0 auto;background:#1F2A37;color:#fff;
+#rapToast{position:fixed;left:12px;right:12px;top:calc(var(--sat) + 52px);z-index:31;max-width:616px;margin:0 auto;background:#1F2A37;color:#fff;
   font:500 14px var(--sans);padding:10px 12px;border-radius:6px;box-shadow:0 4px 14px rgba(0,0,0,.18)}
 #rapToast.ok{background:var(--ok)}#rapToast.bad{background:var(--danger)}
 #pdfView{position:fixed;inset:0;background:#E9ECF0;z-index:25;display:flex;flex-direction:column}
-#pdfView .ptop{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;column-gap:8px;background:#fff;border-bottom:1px solid var(--rule);padding:calc(env(safe-area-inset-top) + 6px) 12px 0;min-height:calc(env(safe-area-inset-top) + 47px)}   /* même géométrie que l'en-tête des Rapports (.rtop) : « Retour » au même endroit (29/11/2026) */
+#pdfView .ptop{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;column-gap:8px;background:#fff;border-bottom:1px solid var(--rule);padding:calc(var(--sat) + 6px) 12px 0;min-height:calc(var(--sat) + 47px)}   /* même géométrie que l'en-tête des Rapports (.rtop) : « Retour » au même endroit (29/11/2026) */
 #pdfView .ptop .back{border:0;background:none;color:var(--blue);font:600 17px var(--sans);padding:0 6px 0 0;height:40px;justify-self:start;display:inline-flex;align-items:center}
 #pdfView .ptop b{text-align:center;font-size:19px;font-weight:700;line-height:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:52vw}
 #pdfView .ptop .pacts{justify-self:end;display:inline-flex;align-items:center;gap:0;height:40px;margin-right:-10px}   /* icônes sur la même grille 24 px, trait 2 : le pictogramme de droite s'aligne sur la marge comme « ‹ Retour » à gauche */
@@ -225,7 +232,7 @@ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:d
 .ritem{-webkit-touch-callout:none}
 #pdfHist{border:0;border-bottom:1px solid var(--rule);background:#fff;color:var(--blue);font:600 14px var(--sans);padding:9px 12px;text-align:left}
 #pdfView .ptop .share{border:0;background:none;color:var(--blue);padding:0;width:44px;height:40px;display:inline-flex;align-items:center;justify-content:center}
-#pdfPages{flex:1;overflow:auto;scrollbar-gutter:stable;padding:10px 8px calc(10px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch}
+#pdfPages{flex:1;overflow:auto;scrollbar-gutter:stable;padding:10px 8px calc(10px + var(--sab));-webkit-overflow-scrolling:touch}
 #pdfPages{touch-action:pan-x pan-y}   /* zoom à deux doigts géré par l'appli (29/11/2026) : la page entière ne s'agrandit pas */
 #pdfInner{width:100%;margin:0 auto}
 
@@ -237,7 +244,7 @@ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:d
 #moreMenu button{display:flex;align-items:center;gap:12px;width:100%;height:46px;padding:0 12px;border:0;background:none;font:600 16px var(--sans);color:var(--ink);text-align:left;border-radius:6px}
 #moreMenu button:active{background:#F1F3F6}#moreMenu button.mute{color:var(--muted)}#moreMenu .msep{height:1px;background:var(--rule);margin:4px 8px}
 /* Paramètres (29/11/2026) : notifications, compte, version */
-:is(#setView,#pcView){position:fixed;inset:0;background:#fff;z-index:16;display:flex;flex-direction:column;max-width:640px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 6px) 12px calc(8px + env(safe-area-inset-bottom));overflow:hidden}
+:is(#setView,#pcView){position:fixed;inset:0;background:#fff;z-index:16;display:flex;flex-direction:column;max-width:640px;margin:0 auto;padding:calc(var(--sat) + 6px) 12px calc(8px + var(--sab));overflow:hidden}
 :is(#setView,#pcView) .scroll{flex:1;min-height:0;overflow:auto;margin:0 -12px;padding:0 12px 12px;-webkit-overflow-scrolling:touch;scrollbar-gutter:stable}
 :is(#setView,#pcView) h3{font:600 13px var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:14px 0 6px}
 :is(#setView,#pcView) h3:first-child{margin-top:4px}
@@ -281,7 +288,7 @@ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:d
 #pcView .box.ml{padding:4px 12px}#pcView .mrow{display:flex;align-items:center;gap:9px;min-height:52px}#pcView .mrow+.mrow{border-top:1px solid var(--line)}
 #pcView .mrow .i{flex:1;min-width:0;font:600 16px var(--sans)}#pcView .mrow .i span{display:block;font:400 13.5px var(--sans);color:var(--muted);margin-top:1px}#pcView .mrow .btn{height:36px;font-size:15px;padding:0 12px}
 #pcView .pcs{display:flex;gap:8px;margin:4px 0 2px}#pcView .pcs button{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;height:40px;border:1px solid var(--rule);border-radius:4px;background:#F7F8FA;font:600 15px var(--sans);color:var(--ink)}#pcView .pcs button.on{background:var(--blue);border-color:var(--blue);color:#fff}
-#cellView{position:fixed;inset:0;background:#fff;z-index:16;display:flex;flex-direction:column;max-width:640px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 6px) 12px calc(8px + env(safe-area-inset-bottom));overflow:hidden}
+#cellView{position:fixed;inset:0;background:#fff;z-index:16;display:flex;flex-direction:column;max-width:640px;margin:0 auto;padding:calc(var(--sat) + 6px) 12px calc(8px + var(--sab));overflow:hidden}
 #cellView .lead{font-size:14px;color:var(--muted);margin:0 0 12px}
 #cellView .seg{margin-bottom:14px}#cellView .tsel,#cellView .segrow{display:flex;gap:8px}#cellView .tsel{margin-bottom:8px}
 #cellView .seg .tsel{border:1px solid #C9D1DC;background:#F4F6F9;border-radius:4px;height:46px;gap:0;margin-bottom:12px}
@@ -473,6 +480,25 @@ const CFG = {
   idt: "https://identitytoolkit.googleapis.com", sec: "https://securetoken.googleapis.com"
 };
 const $ = id => document.getElementById(id);
+// Rotation bloquée (voir html.rot) : 0 = droit, 90 / -90 = téléphone couché. Tablettes et ordinateurs : jamais concernés.
+let rotA = 0;
+function rotSet(){
+  const o = typeof window.orientation === "number" ? window.orientation : 0;
+  const a = Math.min(screen.width, screen.height) < 600 && Math.abs(o) === 90 ? o : 0;
+  if (a === rotA) return;
+  rotA = a; const c = document.documentElement.classList; c.toggle("rot", a !== 0); c.toggle("rotd", a === -90);
+  document.dispatchEvent(new Event("rotated"));
+}
+["orientationchange", "resize", "pageshow"].forEach(t => addEventListener(t, rotSet));
+document.addEventListener("visibilitychange", rotSet); rotSet();
+// Point touché et cadre d'un élément, dans le repère de la page (tournée ou non)
+const ptOf = t => rotA === 90 ? { x: innerHeight - t.clientY, y: t.clientX } : rotA === -90 ? { x: t.clientY, y: innerWidth - t.clientX } : { x: t.clientX, y: t.clientY };
+function boxOf(el){
+  const b = el.getBoundingClientRect(); if (!rotA) return b;
+  const l = rotA === 90 ? innerHeight - b.bottom : b.top, t = rotA === 90 ? b.left : innerWidth - b.right;
+  return { left: l, top: t, width: b.height, height: b.width, right: l + b.height, bottom: t + b.width };
+}
+const pageW = () => rotA ? innerHeight : innerWidth;
 const store = {
   get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } },
   set(k,v){ try { v==null ? localStorage.removeItem(k) : localStorage.setItem(k,v); } catch(e){} }
@@ -731,8 +757,8 @@ $("moreBtn").addEventListener("click", e => {
   $("mPc").classList.toggle("hidden", !isAdmin()); $("mSim").classList.toggle("hidden", !isAdmin()); $("mSimT").textContent = demoOn ? "Arrêter la simulation" : "Simulation";
   if (!m.classList.contains("hidden")) return moreClose();
   // Sous le bouton, bord droit aligné sur le sien (01/12/2026 : sur ordinateur, le menu partait au bord de la fenêtre)
-  const br = $("moreBtn").getBoundingClientRect();
-  m.style.top = (br.bottom + 6) + "px"; m.style.right = Math.max(8, innerWidth - br.right) + "px"; m.classList.remove("hidden");
+  const br = boxOf($("moreBtn"));
+  m.style.top = (br.bottom + 6) + "px"; m.style.right = Math.max(8, pageW() - br.right) + "px"; m.classList.remove("hidden");
 });
 document.addEventListener("click", e => { if (!$("moreMenu").contains(e.target)) moreClose(); });
 $("mSet").addEventListener("click", () => { moreClose(); setOpen(); });
@@ -1182,7 +1208,7 @@ function dashReports(){
 function fitText(){
   document.querySelectorAll(".step .box span:not(.sh), .band .c").forEach(x => {   // .band .c : nom du résultat + note (01/12/2026)
     x.style.fontSize = ""; let f = parseFloat(getComputedStyle(x).fontSize);
-    const over = () => { const r = document.createRange(); r.selectNodeContents(x); return r.getBoundingClientRect().width > x.getBoundingClientRect().width - 0.5 || x.scrollWidth > x.clientWidth; };
+    const over = () => { const r = document.createRange(); r.selectNodeContents(x); return boxOf(r).width > boxOf(x).width - 0.5 || x.scrollWidth > x.clientWidth; };
     while (over() && f > 7.5) { f -= 0.5; x.style.fontSize = f + "px"; }
   });
 }
@@ -1190,9 +1216,9 @@ if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => fitT
 addEventListener("resize", () => fitText());
 // Glisser à gauche / à droite pour changer de machine
 (() => { let x0 = null, y0 = 0;
-  document.addEventListener("touchstart", e => { if (e.target.closest(".modal") || e.target.closest("canvas")) { x0 = null; return; } x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive:true });
+  document.addEventListener("touchstart", e => { if (e.target.closest(".modal") || e.target.closest("canvas")) { x0 = null; return; } ({ x: x0, y: y0 } = ptOf(e.touches[0])); }, { passive:true });
   document.addEventListener("touchend", e => {
-    if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null;
+    if (x0 == null) return; const q = ptOf(e.changedTouches[0]), dx = q.x - x0, dy = q.y - y0; x0 = null;
     if (Math.abs(dx) < 60 || Math.abs(dy) > Math.abs(dx)) return;
     const keys = Array.from(document.querySelectorAll("[data-sel]")).map(b => b.dataset.sel);
     const i = keys.indexOf(selected); if (i < 0) return;
@@ -1559,9 +1585,9 @@ function drawChart(key, pts){
     const cx = X(best[0]);
     // Zoomé : textes du curseur gardés à leur taille à l'écran, heure posée en haut de la partie VISIBLE du graphique
     const vv = window.visualViewport, zs = Math.max(1, (vv && vv.scale) || 1), k = 1 / zs;
-    const rc = cv.getBoundingClientRect();
-    const visTop = vv ? Math.max(0, vv.offsetTop - rc.top) : 0, visLeft = vv ? Math.max(0, vv.offsetLeft - rc.left) : 0;
-    const visRight = vv ? Math.min(W, vv.offsetLeft + vv.width - rc.left) : W, visBot = vv ? Math.min(H, vv.offsetTop + vv.height - rc.top) : H;
+    const rc = boxOf(cv);
+    const visTop = vv && !rotA ? Math.max(0, vv.offsetTop - rc.top) : 0, visLeft = vv && !rotA ? Math.max(0, vv.offsetLeft - rc.left) : 0;
+    const visRight = vv && !rotA ? Math.min(W, vv.offsetLeft + vv.width - rc.left) : W, visBot = vv && !rotA ? Math.min(H, vv.offsetTop + vv.height - rc.top) : H;
     g.strokeStyle = "#1F2A37"; g.lineWidth = Math.max(0.6, k); g.setLineDash([]);
     laneInfo.forEach(l => { g.beginPath(); g.moveTo(cx + 0.5, l.top); g.lineTo(cx + 0.5, l.bot); g.stroke(); });
     const right = cx < padL + pw * 0.62;   // valeurs du côté où il y a de la place
@@ -1608,6 +1634,7 @@ function curBarShow(on, best, m, lanes){
   if (!on || !best || !vv) { bar.classList.add("hidden"); return; }
   bar.innerHTML = '<div class="t">' + curTimeText(m, best[0]) + '</div><div class="vals">' + lanes.map(l => { const v = best[l.idx]; if (v == null || isNaN(v)) return "";
     return '<span style="color:' + l.col + '">' + (l.unit === "°C" ? Math.round(v) : num(v, l.unit === "V" ? 1 : 0)) + '\u00A0' + l.unit + '</span>'; }).join("") + '</div>';
+  if (rotA) { bar.style.width = pageW() + "px"; bar.style.transform = "none"; bar.classList.remove("hidden"); return; }
   bar.style.width = (vv.width * vv.scale) + "px";
   bar.style.transform = "translate(" + vv.pageLeft + "px," + vv.pageTop + "px) scale(" + (1 / vv.scale) + ")";
   bar.classList.remove("hidden");
@@ -1615,8 +1642,8 @@ function curBarShow(on, best, m, lanes){
 // Curseur : suit le doigt sur le graphique, s'efface 4 s après qu'on le lâche (ou d'un appui ailleurs)
 let cursor = null, cursorTimer = null;
 function cursorAt(e, cv){
-  const r = cv.getBoundingClientRect(), t = e.touches ? e.touches[0] : e;
-  cursor = { key: cv.id.slice(2), x: t.clientX - r.left, y: t.clientY - r.top };
+  const r = boxOf(cv), t = ptOf(e.touches ? e.touches[0] : e);
+  cursor = { key: cv.id.slice(2), x: t.x - r.left, y: t.y - r.top };
   clearTimeout(cursorTimer); drawChart(cursor.key, chartPts(machines[cursor.key]));
 }
 function cursorOff(delay){
@@ -1627,9 +1654,9 @@ function cursorOff(delay){
 // Écarter = zoomer autour des doigts, glisser à deux doigts = se déplacer, resserrer jusqu'au bout ou toucher deux fois = cycle entier.
 let pinch = null, lastTap = 0, barDrag = null;
 function pinchInfo(e, cv){
-  const r = cv.getBoundingClientRect(), a = e.touches[0], b = e.touches[1];
+  const r = boxOf(cv), a = ptOf(e.touches[0]), b = ptOf(e.touches[1]);
   // écart entre les doigts dans tous les sens (27/11/2026) : écarter de haut en bas zoome aussi le temps
-  return { d: Math.max(20, Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY)), mx: (a.clientX + b.clientX) / 2 - r.left };
+  return { d: Math.max(20, Math.hypot(a.x - b.x, a.y - b.y)), mx: (a.x + b.x) / 2 - r.left };
 }
 document.addEventListener("gesturestart", e => e.preventDefault());   // iPhone : pas d'agrandissement de la page
 document.addEventListener("touchstart", e => { const cv = e.target.closest && e.target.closest("canvas[id^='c_']");
@@ -1640,7 +1667,7 @@ document.addEventListener("touchstart", e => { const cv = e.target.closest && e.
     return;
   }
   if (cv && e.touches.length === 1 && cv._bar && tz[cv.id.slice(2)]) {
-    const r = cv.getBoundingClientRect(), x = e.touches[0].clientX - r.left, y = e.touches[0].clientY - r.top, k = cv.id.slice(2), bar = cv._bar;
+    const r = boxOf(cv), q = ptOf(e.touches[0]), x = q.x - r.left, y = q.y - r.top, k = cv.id.slice(2), bar = cv._bar;
     if (y >= bar.top) {
       touching = true; if (cursor) { clearTimeout(cursorTimer); cursor = null; }
       if (x >= bar.btx - 6) { delete tz[k]; barDrag = null; drawChart(k, chartPts(machines[k])); return; }
@@ -1660,7 +1687,7 @@ function barMove(x){
   tz[d.key] = { v0, v1: v0 + sp }; drawChart(d.key, chartPts(machines[d.key]));
 }
 document.addEventListener("touchmove", e => {
-  if (barDrag && e.touches.length === 1) { e.preventDefault(); barMove(e.touches[0].clientX - barDrag.cv.getBoundingClientRect().left); return; }
+  if (barDrag && e.touches.length === 1) { e.preventDefault(); barMove(ptOf(e.touches[0]).x - boxOf(barDrag.cv).left); return; }
   if (!pinch || e.touches.length !== 2) return;
   e.preventDefault();
   const vw = pinch.cv._view, pi = pinchInfo(e, pinch.cv), xmax = vw.xmax;
@@ -1672,6 +1699,8 @@ document.addEventListener("touchmove", e => {
   drawChart(pinch.key, chartPts(machines[pinch.key]));
 }, { passive: false });
 document.addEventListener("touchend", e => { if (pinch && e.touches.length < 2) { pinch = null; lastTap = 0; } if (barDrag && !e.touches.length) { barDrag = null; lastTap = 0; } }, { passive: true });
+// Téléphone tourné avec un doigt posé : l'iPhone ne signale pas toujours que le doigt est levé, et plus rien n'était redessiné
+document.addEventListener("rotated", () => { fingerDown = false; fingerUp = 0; pinch = null; barDrag = null; pdfPinch = null; touchDone(); if (cursor) cursorOff(0); scheduleRender(); });
 const touchDone = () => { if (!touching) return; touching = false; if (renderWaiting) { renderWaiting = false; scheduleRender(); } };
 document.addEventListener("touchcancel", () => { touchDone(); if (cursor) cursorOff(4000); }, { passive: true });
 document.addEventListener("touchmove", e => { const cv = e.target.closest && e.target.closest("canvas[id^='c_']"); if (cv && e.touches.length === 1 && cursor) { e.preventDefault(); cursorAt(e, cv); } }, { passive: false });
@@ -2024,11 +2053,11 @@ function rapBindItems(v){
     b.addEventListener("contextmenu", e => e.preventDefault());
     if (!isAdmin()) return;
     b.addEventListener("touchstart", e => {
-      const t = e.touches[0]; b._x0 = t.clientX; b._y0 = t.clientY;
+      const t = ptOf(e.touches[0]); b._x0 = t.x; b._y0 = t.y;
       clearTimeout(rapHoldT);
       rapHoldT = setTimeout(() => { rapHeld = true; b.classList.add("held"); rapPopShow(b.dataset.id, b._x0, b._y0); }, 550);
     }, { passive: true });
-    b.addEventListener("touchmove", e => { const u = e.touches[0]; if (Math.hypot(u.clientX - b._x0, u.clientY - b._y0) > 10) clearTimeout(rapHoldT); }, { passive: true });
+    b.addEventListener("touchmove", e => { const u = ptOf(e.touches[0]); if (Math.hypot(u.x - b._x0, u.y - b._y0) > 10) clearTimeout(rapHoldT); }, { passive: true });
     b.addEventListener("touchend", () => clearTimeout(rapHoldT), { passive: true });
   });
 }
@@ -2037,7 +2066,7 @@ function rapPopShow(id, x, y){
   rapPopId = id;
   const p = $("rapPop"); p.classList.remove("hidden");
   const w = p.offsetWidth, h = p.offsetHeight;
-  p.style.left = Math.max(12, Math.min(innerWidth - w - 12, x - w / 2)) + "px";
+  p.style.left = Math.max(12, Math.min(pageW() - w - 12, x - w / 2)) + "px";
   p.style.top = (y - h - 18 > 60 ? y - h - 18 : y + 18) + "px";   // au-dessus du doigt, sinon dessous
 }
 function rapPopHide(){ $("rapPop").classList.add("hidden"); document.querySelectorAll(".ritem.held").forEach(x => x.classList.remove("held")); rapPopId = null; }
@@ -2255,7 +2284,7 @@ async function pdfRender(first){
 function pdfSetZoom(z, cx, cy){   // cx, cy : point de l'écran qui reste sous le doigt
   const box = $("pdfPages"), inner = $("pdfInner"); if (!inner) return;
   z = Math.max(1, Math.min(4, z));
-  const r = box.getBoundingClientRect(), px = cx - r.left, py = cy - r.top;
+  const r = boxOf(box), px = cx - r.left, py = cy - r.top;
   const fx = (box.scrollLeft + px) / pdfZoom, fy = (box.scrollTop + py) / pdfZoom;
   pdfZoom = z; inner.style.width = z === 1 && !isDesk() ? "100%" : (pdfBaseWidth() * z) + "px";
   box.scrollLeft = fx * z - px; box.scrollTop = fy * z - py;
@@ -2270,7 +2299,7 @@ $("pdfPages").addEventListener("wheel", e => {
 }, { passive: false });
 addEventListener("keydown", e => {
   if (!(e.ctrlKey || e.metaKey) || $("pdfView").classList.contains("hidden")) return;
-  const r = $("pdfPages").getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  const r = boxOf($("pdfPages")), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
   if (e.key === "+" || e.key === "=") { e.preventDefault(); pdfSetZoom(pdfZoom * 1.25, cx, cy); }
   else if (e.key === "-") { e.preventDefault(); pdfSetZoom(pdfZoom / 1.25, cx, cy); }
   else if (e.key === "0") { e.preventDefault(); pdfSetZoom(1, cx, cy); }
@@ -2282,7 +2311,7 @@ addEventListener("keydown", e => {
     if (e.touches.length === 1) {
       const t = e.touches[0], now = Date.now();
       if (pdfTap && now - pdfTap.at < 300 && Math.hypot(t.clientX - pdfTap.x, t.clientY - pdfTap.y) < 30) {
-        e.preventDefault(); pdfSetZoom(pdfZoom > 1.2 ? 1 : 2.5, t.clientX, t.clientY); pdfTap = null; return;
+        e.preventDefault(); const q = ptOf(t); pdfSetZoom(pdfZoom > 1.2 ? 1 : 2.5, q.x, q.y); pdfTap = null; return;
       }
       pdfTap = { at: now, x: t.clientX, y: t.clientY };
     }
@@ -2290,7 +2319,7 @@ addEventListener("keydown", e => {
   box.addEventListener("touchmove", e => {
     if (!pdfPinch || e.touches.length !== 2) return;
     e.preventDefault();
-    const t = e.touches; pdfSetZoom(pdfPinch.z0 * dist(t) / pdfPinch.d0, (t[0].clientX + t[1].clientX) / 2, (t[0].clientY + t[1].clientY) / 2);
+    const t = e.touches, a = ptOf(t[0]), b = ptOf(t[1]); pdfSetZoom(pdfPinch.z0 * dist(t) / pdfPinch.d0, (a.x + b.x) / 2, (a.y + b.y) / 2);
   }, { passive: false });
   box.addEventListener("touchend", e => { if (e.touches.length < 2) pdfPinch = null; }, { passive: true });
 })();
