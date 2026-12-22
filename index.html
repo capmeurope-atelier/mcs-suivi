@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="icon-192.png?v=4">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=4">   <!-- icône de l'onglet (navigateur d'ordinateur, 01/12/2026) -->
 <title>MCS Suivi</title>
-<meta name="mcs-build" content="20261222125228">
+<meta name="mcs-build" content="20261222130219">
 <script>
 // Seuils du PC (Paramètres › Seuils) : valeurs par défaut tant qu'ils ne sont pas lus
 let TH = { hg: 80, hr: 60, ht: 45, hn: 55 };   // hn : notification de température (01/12/2026, 55 °C inclus)
@@ -28,7 +28,7 @@ let TH = { hg: 80, hr: 60, ht: 45, hn: 55 };   // hn : notification de températ
     var mine = document.querySelector('meta[name="mcs-build"]').content;
     fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.text(); }).then(function(t){
       var m = t.match(/name="mcs-build" content="([^"]+)"/);
-      if (m && m[1] !== mine && m[1] !== '20261222125228') location.replace(location.pathname + '?b=' + m[1]);
+      if (m && m[1] !== mine && m[1] !== '20261222130219') location.replace(location.pathname + '?b=' + m[1]);
     }).catch(function(){});
   } catch(e) {}
 })();
@@ -47,7 +47,7 @@ html.rot{overflow:hidden;--sat:max(env(safe-area-inset-left),env(safe-area-inset
 html.rot body{position:fixed;left:50%;top:50%;width:100vh;width:100dvh;height:100vw;height:100dvw;transform:translate(-50%,-50%) rotate(-90deg)}
 html.rot #appView{height:100%}
 html.rot.rotd body{transform:translate(-50%,-50%) rotate(90deg)}
-html,body{margin:0;overflow-x:hidden;background:#fff;color:var(--text);font-family:var(--sans);font-variant-numeric:tabular-nums;-webkit-text-size-adjust:100%}
+html,body{margin:0;overflow-x:hidden;overscroll-behavior:none;background:#fff;color:var(--text);font-family:var(--sans);font-variant-numeric:tabular-nums;-webkit-text-size-adjust:100%}
 /* iPhone (iOS 26) : le système floute une bande sous l'heure et la batterie, même hors de la barre d'état.
    Rien d'écrit dans cette bande : la page commence par les onglets, un peu plus bas ; « Mis à jour » passe en bas. */
 #appView{position:fixed;inset:0;background:#fff;height:100vh;height:100dvh;display:flex;flex-direction:column;max-width:640px;margin:0 auto;padding:calc(var(--sat) + 6px) 12px calc(4px + var(--sab))}
@@ -63,6 +63,7 @@ header .sub{font-size:12px;color:var(--muted)}
 #moreBtn{width:39px;margin-right:7.5px;color:var(--ink)}
 .tabs{display:flex;gap:0;min-width:0}
 .tabs.many button{font-size:15px;gap:5px}.tabs.many .sim{font-size:10px}
+.rlist,.dwrap,#pdfPages,:is(#setView,#pcView,#cellView) .scroll{overscroll-behavior:contain}
 @media (max-width:370px),(max-height:370px) and (max-width:959px) and (orientation:landscape){.tabs.many button{font-size:13px;gap:3px;padding:0 1px}.tabs.many .dot{width:6px;height:6px}.tabs.many .sim{font-size:9px;letter-spacing:0}}
 .fresh{font:400 12px var(--mono);color:var(--muted);margin-left:auto;white-space:nowrap}
 .tabs button{flex:1;min-width:0;border:0;background:none;border-radius:0;height:40px;font:600 17px var(--sans);color:#8A8A8A;display:flex;align-items:center;justify-content:flex-start;gap:7px;white-space:nowrap;overflow:hidden;padding:0 2px}
@@ -745,8 +746,20 @@ let fingerDown = false, fingerUp = 0, idleTimer = null; const idleJobs = new Map
 function fingerBusy(){ return fingerDown || Date.now() - fingerUp < 450; }
 function whenIdle(key, fn){ if (!fingerBusy()) { fn(); return; } idleJobs.set(key, fn); if (!idleTimer) idleTimer = setTimeout(idleFlush, 460); }
 function idleFlush(){ idleTimer = null; if (fingerBusy()) { idleTimer = setTimeout(idleFlush, 150); return; } const jobs = [...idleJobs.values()]; idleJobs.clear(); jobs.forEach(f => { try { f(); } catch(e){} }); }
-document.addEventListener("touchstart", () => { fingerDown = true; }, { capture: true, passive: true });
-["touchend", "touchcancel"].forEach(t => document.addEventListener(t, e => { if (!e.touches.length) { fingerDown = false; fingerUp = Date.now(); } }, { capture: true, passive: true }));
+// Doigt levé : écouté aussi sur l'élément touché, car s'il est redessiné entre-temps l'iPhone ne prévient plus le document (22/12/2026)
+const fingerOff = e => { if (!e.touches.length) { fingerDown = false; fingerUp = Date.now(); } };
+document.addEventListener("touchstart", e => { fingerDown = true; ["touchend", "touchcancel"].forEach(t => e.target.addEventListener(t, fingerOff, { passive: true })); }, { capture: true, passive: true });
+let lastScroll = 0; document.addEventListener("scroll", () => { lastScroll = Date.now(); }, { capture: true, passive: true });
+// Redessin demandé par une donnée reçue (pas par un appui) : jamais sous le doigt ni pendant que la page glisse
+const stillJobs = new Map();
+function whenStill(key, fn){ if (!fingerDown && Date.now() - lastScroll > 200) { stillJobs.delete(key); fn(); return; } const had = stillJobs.has(key); stillJobs.set(key, fn); if (!had) { const go = () => { const f = stillJobs.get(key); if (!f) return; if (fingerDown || Date.now() - lastScroll <= 200) { setTimeout(go, 120); return; } stillJobs.delete(key); f(); }; setTimeout(go, 120); } }
+// Écran à en-tête fixe : la zone qui défile est gardée, seul son contenu change (position et élan conservés)
+function viewFill(v, title, id, back, html){
+  let sc = v.querySelector(".scroll");
+  if (!sc) { v.innerHTML = '<div class="rtop"><button class="back" id="' + id + '">‹ Retour</button><h2>' + title + '</h2></div><div class="scroll"></div>'; $(id).addEventListener("click", back); sc = v.querySelector(".scroll"); }
+  sc.innerHTML = html; return sc;
+}
+["touchend", "touchcancel"].forEach(t => document.addEventListener(t, fingerOff, { capture: true, passive: true }));
 function scheduleRender(){ if (touching) { renderWaiting = true; return; } if (fingerBusy()) { whenIdle("render", scheduleRender); return; } if (renderPending) return; renderPending = true; requestAnimationFrame(() => { renderPending = false; render(); }); }
 async function loadHist(){ try { const [h, sh] = await Promise.all([dbGet("hist"), isAdmin() ? dbGet("simHist") : null]); hists = Object.assign({}, isAdmin() ? h || {} : notSim(h), sh || {}); if (demoOn) hists[DEMO] = { cycle: "demo", pts: DEMO_TPL.pts }; scheduleRender(); } catch(e){} }
 
@@ -864,12 +877,12 @@ function shareBox(){
   return '<h3>Partager l\'appli</h3><div class="box"><div class="kv"><span>Adresse</span><a href="'+APP_URL+'" target="_blank" rel="noopener" style="color:var(--blue);word-break:break-all">'+APP_URL.replace("https://", "")+'</a></div>'
     + '<button class="out2" id="appCopy" style="color:var(--blue);border-color:var(--blue)">'+(onPhone() && navigator.share ? 'Partager le lien' : 'Copier le lien')+'</button></div>';
 }
-function setOpen(){ notifMsg = ""; $("setView").classList.remove("hidden"); setDraw(); }
+function setOpen(){ notifMsg = ""; $("setView").classList.remove("hidden"); setDraw(); $("setView").querySelector(".scroll").scrollTop = 0; }
+function setLater(){ whenStill("set", () => { if (!$("setView").classList.contains("hidden") && !userForm) setDraw(); }); }   // donnée reçue
 function setDraw(){
   const v = $("setView"), p = notifPrefs(), on = notifOn(), hot = TH.hn;
   const mail = accountEmail();
-  v.innerHTML = '<div class="rtop"><button class="back" id="setBack">‹ Retour</button><h2>Paramètres</h2></div><div class="scroll">'
-    + (onPhone() ? ''
+  viewFill(v, "Paramètres", "setBack", () => v.classList.add("hidden"), (onPhone() ? ''
       + '<h3>Notifications</h3><div class="box">'
       + '<div class="row"><b>Sur ce téléphone</b>' + (on ? '<span class="nstate">Activées</span>' : '<button class="btn pri" id="notifOn">Activer</button>') + '</div>'
       + '<p class="note">' + (notifMsg ? esc(notifMsg) : 'Envoyées par MCS Studio : le PC de l\'atelier doit rester allumé, logiciel ouvert.') + '</p>'
@@ -882,16 +895,14 @@ function setDraw(){
     + (isAdmin() ? '<div class="kv"><span>Rôle</span>Administrateur</div>' : '')   // rôle affiché à l'administrateur seulement (30/11/2026)
     + '<button class="out2" id="setOut">Déconnexion</button></div>'
     + (isAdmin() ? shareBox() + usersBox() + consoBox() : '')
-    + '<h3>À propos</h3><div class="box"><div class="kv"><span>Version de l\'appli</span>' + esc((document.querySelector('meta[name="mcs-build"]') || {}).content || "—") + '</div>' + (topShift ? '<div class="kv"><span>Page décalée</span>' + topShift + '</div>' : '') + '</div>'
-    + '</div>';
-  $("setBack").addEventListener("click", () => v.classList.add("hidden"));
+    + '<h3>À propos</h3><div class="box"><div class="kv"><span>Version de l\'appli</span>' + esc((document.querySelector('meta[name="mcs-build"]') || {}).content || "—") + '</div>' + (topShift ? '<div class="kv"><span>Page décalée</span>' + topShift + '</div>' : '') + '</div>');
   if ($("appCopy")) $("appCopy").addEventListener("click", async () => {
     try { if (navigator.share && onPhone()) await navigator.share({ title: "MCS Suivi", url: APP_URL }); else { await navigator.clipboard.writeText(APP_URL); $("appCopy").textContent = "Lien copié"; setTimeout(() => { if ($("appCopy")) $("appCopy").textContent = "Copier le lien"; }, 2000); } } catch(e){}
   });
   v.querySelectorAll(".chk").forEach(b => b.addEventListener("click", () => {
     if (!notifOn()) return;
     const q = notifPrefs(); q[b.dataset.k] = !q[b.dataset.k]; store.set("mcs_notif_prefs", JSON.stringify(q)); setDraw();
-    const id = store.get("mcs_push_id"); if (id) dbPut("push/subs/" + id + "/prefs", q).catch(() => { notifMsg = "Choix gardé sur le téléphone, envoyé au PC dès le retour du réseau."; setDraw(); });
+    const id = store.get("mcs_push_id"); if (id) dbPut("push/subs/" + id + "/prefs", q).catch(() => { notifMsg = "Choix gardé sur le téléphone, envoyé au PC dès le retour du réseau."; setLater(); });
   }));
   if ($("notifOn")) $("notifOn").addEventListener("click", async () => {
     const b = $("notifOn"); b.disabled = true; notifMsg = "";
@@ -903,7 +914,7 @@ function setDraw(){
     try {
       await dbPut("push/test/" + id, { at: Date.now() });
       notifMsg = "Demande envoyée au PC : la notification arrive dans quelques secondes."; setDraw();
-      setTimeout(async () => { try { if (await dbGet("push/test/" + id)) { notifMsg = "Le PC n'a pas répondu : MCS Studio est-il ouvert, et le suivi téléphone activé ?"; if (!$("setView").classList.contains("hidden")) setDraw(); } } catch(e){} }, 25000);
+      setTimeout(async () => { try { if (await dbGet("push/test/" + id)) { notifMsg = "Le PC n'a pas répondu : MCS Studio est-il ouvert, et le suivi téléphone activé ?"; setLater(); } } catch(e){} }, 25000);
     } catch(e){ notifMsg = friendly(e.message); setDraw(); }
   });
   if (isAdmin()) usersBind(v);
@@ -920,7 +931,7 @@ async function sendPassMail(email){
 // Quota gratuit (offre Spark) : 360 Mo/jour, 10 Go/mois. Estimation : la console Firebase fait foi.
 const Q_DAY = 360e6, Q_MONTH = 10e9;
 let conso = null;
-function consoLoad(){ usageFlush(true); dbGet("conso/" + new Date().toISOString().slice(0, 7)).then(c => { conso = c || {}; if (!$("setView").classList.contains("hidden")) setDraw(); }).catch(() => {}); }
+function consoLoad(){ usageFlush(true); dbGet("conso/" + new Date().toISOString().slice(0, 7)).then(c => { conso = c || {}; setLater(); }).catch(() => {}); }
 const fmtBytes = b => b >= 1e9 ? (b / 1e9).toLocaleString("fr-FR", { maximumFractionDigits: 1 }) + " Go" : Math.round(b / 1e6).toLocaleString("fr-FR") + " Mo";
 function consoBox(){
   if (!conso) consoLoad();
@@ -935,7 +946,7 @@ function consoBox(){
 // ---------- Utilisateurs (30/11/2026, administrateur) ----------
 let users = null, userForm = false, userMsg = "";
 const ROLE_TXT = { admin: "Administrateur", user: "Utilisateur", off: "Sans accès" };
-function usersLoad(){ dbGet("comptes").then(c => { users = c || {}; if (!$("setView").classList.contains("hidden")) setDraw(); }).catch(() => {}); }
+function usersLoad(){ dbGet("comptes").then(c => { users = c || {}; setLater(); }).catch(() => {}); }
 function usersBox(){
   if (!users) usersLoad();
   const me = accountUid();
@@ -1722,7 +1733,7 @@ function barMove(x){
   let mid = (x - d.off - bar.x0) / bar.w * vw.xmax, v0 = Math.max(0, Math.min(vw.xmax - sp, mid - sp / 2));
   tz[d.key] = { v0, v1: v0 + sp }; drawChart(d.key, chartPts(machines[d.key]));
 }
-document.addEventListener("touchmove", e => {
+$("list").addEventListener("touchmove", e => {
   if (barDrag && e.touches.length === 1) { e.preventDefault(); barMove(ptOf(e.touches[0]).x - boxOf(barDrag.cv).left); return; }
   if (!pinch || e.touches.length !== 2) return;
   e.preventDefault();
@@ -1739,7 +1750,7 @@ document.addEventListener("touchend", e => { if (pinch && e.touches.length < 2) 
 document.addEventListener("rotated", () => { fingerDown = false; fingerUp = 0; pinch = null; barDrag = null; pdfPinch = null; touchDone(); if (cursor) cursorOff(0); scheduleRender(); });
 const touchDone = () => { if (!touching) return; touching = false; if (renderWaiting) { renderWaiting = false; scheduleRender(); } };
 document.addEventListener("touchcancel", () => { touchDone(); if (cursor) cursorOff(4000); }, { passive: true });
-document.addEventListener("touchmove", e => { const cv = e.target.closest && e.target.closest("canvas[id^='c_']"); if (cv && e.touches.length === 1 && cursor) { e.preventDefault(); cursorAt(e, cv); } }, { passive: false });
+$("list").addEventListener("touchmove", e => { const cv = e.target.closest && e.target.closest("canvas[id^='c_']"); if (cv && e.touches.length === 1 && cursor) { e.preventDefault(); cursorAt(e, cv); } }, { passive: false });
 document.addEventListener("touchend", e => { touchDone(); if (cursor) cursorOff(4000); }, { passive: true });
 document.addEventListener("mousedown", e => { const cv = e.target.closest && e.target.closest("canvas[id^='c_']"); if (cv) { cursorAt(e, cv); cursorOff(4000); } });
 // Souris (ordinateur, 01/12/2026) : le curseur et le détail des valeurs suivent le survol, sans clic ; ils s'effacent en sortant
@@ -1986,11 +1997,9 @@ function pcDraw(){
       return '<div class="mrow"><div class="i"><i class="' + (wait0 ? "off" : bad ? "w" : "") + '"></i><div>' + esc(m.name) + (!bad && !fresh ? linkIcon(m) : "") + '</div><span>' + esc(m.mute ? "récepteur muet : débranchez-le puis rebranchez-le" : pcCo[k] || (fresh ? "connexion…" : bad ? "rien reçu" + (m.lastSeen ? " depuis " + pcAgo(Date.now() - m.lastSeen) : "") : "en direct")) + '</span></div>' + (bad && !fresh ? '<button class="btn" data-co="' + esc(k) + '"' + (pcCo[k] || dis ? " disabled" : "") + '>Reconnecter</button>' : '') + '</div>'; }).join("") + '</div>';
   }
   if (h === pcSig) return;   // rien de changé : l'écran n'est pas redessiné (un appui en cours n'est pas perdu)
+  if (pcSig && (fingerDown || Date.now() - lastScroll <= 200)) { whenStill("pc", pcDraw); return; }
   pcSig = h;
-  const sc = v.querySelector(".scroll"), top = sc ? sc.scrollTop : 0;
-  v.innerHTML = '<div class="rtop"><button class="back" id="pcBack">‹ Retour</button><h2>MCS Studio</h2></div><div class="scroll">' + h + '</div>';
-  v.querySelector(".scroll").scrollTop = top;
-  $("pcBack").addEventListener("click", pcClose);
+  viewFill(v, "MCS Studio", "pcBack", pcClose, h);
   v.querySelectorAll("[data-act]").forEach(b => b.addEventListener("click", () => b.dataset.act === "open" ? pcSend(pcSel, "open") : pcAsk(b.dataset.act)));
   v.querySelectorAll("[data-co]").forEach(b => b.addEventListener("click", () => pcCoAsk(b.dataset.co)));
   v.querySelectorAll("[data-pc]").forEach(b => b.addEventListener("click", () => { pcSel = b.dataset.pc; pcMsg = null; pcDraw(); }));
@@ -2403,7 +2412,7 @@ const shown = id => { const el = $(id); return !!el && !el.classList.contains("h
 function updCalm(){
   const a = document.activeElement;
   return !document.hidden && !fingerBusy() && Date.now() - lastTouch > 3000 && !(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))
-    && !["modal", "moreMenu", "pdfView", "cellView", "setView", "rapPop", "curBar"].some(shown) && !Object.keys(pending).length && !Object.keys(pcCo).length && !pcWait;
+    && !["modal", "moreMenu", "pdfView", "cellView", "rapPop", "curBar"].some(shown) && !(shown("setView") && document.querySelector("#setView .uform")) && !Object.keys(pending).length && !Object.keys(pcCo).length && !pcWait;
 }
 async function updCheck(){
   if (document.hidden || newBuild || !/^\d{14}$/.test(BUILD)) return;
@@ -2415,7 +2424,7 @@ async function updCheck(){
 }
 function updApply(){
   if (!newBuild || !updCalm()) return;
-  try { sessionStorage.setItem("mcs_upd", newBuild); sessionStorage.setItem("mcs_ret", shown("pcView") ? "pc" : shown("rapView") ? "rap" : ""); } catch(e){ return; }
+  try { sessionStorage.setItem("mcs_upd", newBuild); sessionStorage.setItem("mcs_scr", String((document.querySelector("#setView .scroll") || {}).scrollTop || 0)); sessionStorage.setItem("mcs_ret", shown("setView") ? "set" : shown("pcView") ? "pc" : shown("rapView") ? "rap" : ""); } catch(e){ return; }
   location.replace(location.pathname + "?b=" + newBuild);
 }
 setInterval(updCheck, 30000); setInterval(updApply, 1000);
@@ -2424,6 +2433,10 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) updC
 async function updReturn(){
   let r = null; try { r = sessionStorage.getItem("mcs_ret"); sessionStorage.removeItem("mcs_ret"); } catch(e){}
   if (r === "rap") rapOpen();
+  if (r === "set") for (let i = 0; i < 25; i++) {   // réglages : rouverts au même endroit, une fois le rôle connu
+    if (myRole) { setOpen(); const y = +sessionStorage.getItem("mcs_scr") || 0, sc = document.querySelector("#setView .scroll"); if (sc) sc.scrollTop = y; return; }
+    await new Promise(k => setTimeout(k, 200));
+  }
   if (r === "pc") for (let i = 0; i < 25; i++) { if (isAdmin()) { pcOpen(); return; } await new Promise(k => setTimeout(k, 200)); }
 }
 function openMachine(key){
