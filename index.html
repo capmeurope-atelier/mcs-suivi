@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="icon-192.png?v=4">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=4">   <!-- icône de l'onglet (navigateur d'ordinateur, 01/12/2026) -->
 <title>MCS Suivi</title>
-<meta name="mcs-build" content="20261222120750">
+<meta name="mcs-build" content="20261222124215">
 <script>
 // Seuils du PC (Paramètres › Seuils) : valeurs par défaut tant qu'ils ne sont pas lus
 let TH = { hg: 80, hr: 60, ht: 45, hn: 55 };   // hn : notification de température (01/12/2026, 55 °C inclus)
@@ -28,7 +28,7 @@ let TH = { hg: 80, hr: 60, ht: 45, hn: 55 };   // hn : notification de températ
     var mine = document.querySelector('meta[name="mcs-build"]').content;
     fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.text(); }).then(function(t){
       var m = t.match(/name="mcs-build" content="([^"]+)"/);
-      if (m && m[1] !== mine && m[1] !== '20261222120750') location.replace(location.pathname + '?b=' + m[1]);
+      if (m && m[1] !== mine && m[1] !== '20261222124215') location.replace(location.pathname + '?b=' + m[1]);
     }).catch(function(){});
   } catch(e) {}
 })();
@@ -78,7 +78,7 @@ main{flex:1;min-height:0;display:flex;flex-direction:column}
 .state{display:inline-flex;align-items:center;gap:6px;font:600 14px var(--sans);padding:3px 10px;border-radius:3px}
 .simchip{font:500 11px var(--mono);letter-spacing:.06em;color:#8A5A00;border:1px solid #8A5A00;padding:0 5px}
 .fresh .live{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--ok);margin-right:5px;vertical-align:1px}
-.lk{width:18px;height:18px;margin-left:8px;vertical-align:-3px;color:var(--muted);flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.state+.lk{margin-left:2px}
+.lk{height:18px;margin-left:8px;vertical-align:-3px;color:var(--muted);flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.state+.lk{margin-left:2px}
 .fresh.bad{color:var(--warn);font-weight:600}.fresh.bad .live{background:var(--warn)}
 #list.old .band .v{opacity:.4}
 .idl{font-size:14.5px;color:#444;margin-top:5px}
@@ -284,11 +284,11 @@ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:d
 :is(#setView,#pcView) .uform input{width:100%;box-sizing:border-box;height:42px;border:1px solid var(--rule);border-radius:4px;padding:0 10px;font:500 16px var(--sans);color:var(--ink);background:#fff}
 :is(#setView,#pcView) .ubtns{display:flex;justify-content:flex-end;gap:10px;margin-top:12px}
 :is(#setView,#pcView) .kv{display:flex;justify-content:space-between;gap:12px;font-size:15px;min-height:30px;align-items:center}:is(#setView,#pcView) .kv span{color:var(--muted)}
-#pcView .st{display:flex;align-items:center;gap:9px;font:600 17px var(--sans)}#pcView .st i,#pcView .mrow>i{width:9px;height:9px;border-radius:50%;background:var(--ok);flex:none}#pcView i.off{background:#9AA1AB !important}#pcView i.w{background:var(--warn) !important}
+#pcView .st{display:flex;align-items:center;gap:9px;font:600 17px var(--sans)}#pcView .st i,#pcView .mrow .i>i{width:9px;height:9px;border-radius:50%;background:var(--ok);flex:none}#pcView i.off{background:#9AA1AB !important}#pcView i.w{background:var(--warn) !important}
 #pcView .two{display:flex;gap:8px;margin-top:12px}#pcView .two .btn{flex:1;padding:0 8px}#pcView .btn.dg{background:#fff;border-color:var(--danger);color:var(--danger)}
 #pcView .btn:disabled{background:#F1F3F6;border-color:var(--line);color:#9AA1AB}#pcView .note.bad{color:var(--warn)}
 #pcView .box.ml{padding:4px 12px}#pcView .mrow{display:flex;align-items:center;gap:9px;min-height:52px}#pcView .mrow+.mrow{border-top:1px solid var(--line)}
-#pcView .mrow .i{flex:1;min-width:0;font:600 16px var(--sans)}#pcView .mrow .i span{display:block;font:400 13.5px var(--sans);color:var(--muted);margin-top:1px}#pcView .mrow .btn{height:36px;font-size:15px;padding:0 12px}
+#pcView .mrow .i{flex:1;min-width:0;display:grid;grid-template-columns:9px 1fr;column-gap:9px;align-items:center;font:600 16px/21px var(--sans)}#pcView .mrow .i>div{height:21px;display:flex;align-items:center}#pcView .mrow .i>span{grid-column:2;font:400 13.5px/18px var(--sans);color:var(--muted);margin-top:1px}#pcView .mrow .btn{height:36px;font-size:15px;padding:0 12px}
 #pcView .pcs{display:flex;gap:8px;margin:4px 0 2px}#pcView .pcs button{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;height:40px;border:1px solid var(--rule);border-radius:4px;background:#F7F8FA;font:600 15px var(--sans);color:var(--ink)}#pcView .pcs button.on{background:var(--blue);border-color:var(--blue);color:#fff}
 #cellView{position:fixed;inset:0;background:#fff;z-index:16;display:flex;flex-direction:column;max-width:640px;margin:0 auto;padding:calc(var(--sat) + 6px) 12px calc(8px + var(--sab));overflow:hidden}
 #cellView .lead{font-size:14px;color:var(--muted);margin:0 0 12px}
@@ -1311,10 +1311,11 @@ function notLive(m){ return !!m.updated && (netDown || rxAge(m) > LIVE_MS || m.s
 function isStale(m){ return netDown || rxAge(m) > STALE_MS; }
 // Liaison machine ↔ PC : les deux heures viennent du PC (pas d'écart d'horloge)
 function linkAge(m){ return m && m.updated && m.lastSeen && m.updated - m.lastSeen > 0 ? m.updated - m.lastSeen + (rxAt[m.key] ? Date.now() - rxAt[m.key] : 0) : 0; }
-// Liaison de la machine : câble ou Bluetooth (dessins Lucide, licence ISC, les mêmes que sur le PC)
+// Liaison de la machine : câble ou Bluetooth (dessins Lucide, licence ISC, les mêmes que sur le PC).
+// Cadre serré sur le dessin : le symbole Bluetooth, plus étroit, tombait 4 px plus loin du texte que le câble.
 function linkIcon(m){
   if (m.wire === undefined) return "";
-  return '<svg class="lk" viewBox="0 0 24 24" role="img" aria-label="' + (m.wire ? "Filaire" : "Bluetooth") + '"><path d="' + (m.wire
+  return '<svg class="lk" viewBox="' + (m.wire ? "1 0 22 24" : "6 0 12 24") + '" style="width:' + (m.wire ? 16.5 : 9) + 'px" role="img" aria-label="' + (m.wire ? "Filaire" : "Bluetooth") + '"><path d="' + (m.wire
     ? "M17 19a1 1 0 0 1-1-1v-2a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2a1 1 0 0 1-1 1zM17 21v-2M19 14V6.5a1 1 0 0 0-7 0v11a1 1 0 0 1-7 0V10M21 21v-2M3 5V3M4 10a2 2 0 0 1-2-2V6a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2a2 2 0 0 1-2 2zM7 5V3"
     : "m7 7 10 10-5 5V2l5 5L7 17") + '"/></svg>';
 }
@@ -1982,7 +1983,7 @@ function pcDraw(){
     if (p.upd && !no) h += '<h3>Mise à jour</h3><div class="box"><div class="row"><b>' + esc(p.upd) + '</b><button class="btn pri" data-act="update"' + dis + '>Installer</button></div><p class="note">MCS Studio se ferme, puis se rouvre à jour. En cas d\'échec, la version actuelle est remise.</p></div>';
     const mk = op && !no ? Object.keys(machines).filter(k => k !== DEMO && (!machines[k].sim || rxAt[k] && !notLive(machines[k]))) : [];   // simulateur éteint : pas montré
     if (mk.length) h += '<h3>Liaison des machines</h3><div class="box ml">' + mk.map(k => { const m = machines[k], bad = notLive(m), wait0 = !rxAt[k] && Date.now() - pageStart < LIVE_MS, fresh = wait0 || bad && p.at - p.since < 60000;   // MCS Studio vient de s'ouvrir : il se reconnecte seul
-      return '<div class="mrow"><i class="' + (wait0 ? "off" : bad ? "w" : "") + '"></i><div class="i">' + esc(m.name) + (!bad && !fresh ? linkIcon(m) : "") + '<span>' + esc(m.mute ? "récepteur muet : débranchez-le puis rebranchez-le" : pcCo[k] || (fresh ? "connexion…" : bad ? "rien reçu" + (m.lastSeen ? " depuis " + pcAgo(Date.now() - m.lastSeen) : "") : "en direct")) + '</span></div>' + (bad && !fresh ? '<button class="btn" data-co="' + esc(k) + '"' + (pcCo[k] || dis ? " disabled" : "") + '>Reconnecter</button>' : '') + '</div>'; }).join("") + '</div>';
+      return '<div class="mrow"><div class="i"><i class="' + (wait0 ? "off" : bad ? "w" : "") + '"></i><div>' + esc(m.name) + (!bad && !fresh ? linkIcon(m) : "") + '</div><span>' + esc(m.mute ? "récepteur muet : débranchez-le puis rebranchez-le" : pcCo[k] || (fresh ? "connexion…" : bad ? "rien reçu" + (m.lastSeen ? " depuis " + pcAgo(Date.now() - m.lastSeen) : "") : "en direct")) + '</span></div>' + (bad && !fresh ? '<button class="btn" data-co="' + esc(k) + '"' + (pcCo[k] || dis ? " disabled" : "") + '>Reconnecter</button>' : '') + '</div>'; }).join("") + '</div>';
   }
   if (h === pcSig) return;   // rien de changé : l'écran n'est pas redessiné (un appui en cours n'est pas perdu)
   pcSig = h;
