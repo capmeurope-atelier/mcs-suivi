@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="icon-192.png?v=4">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=4">   <!-- icône de l'onglet (navigateur d'ordinateur, 01/12/2026) -->
 <title>MCS Suivi</title>
-<meta name="mcs-build" content="20261222133537">
+<meta name="mcs-build" content="20261223075646">
 <script>
 // Seuils du PC (Paramètres › Seuils) : valeurs par défaut tant qu'ils ne sont pas lus
 let TH = { hg: 80, hr: 60, ht: 45, hn: 55 };   // hn : notification de température (01/12/2026, 55 °C inclus)
@@ -28,7 +28,7 @@ let TH = { hg: 80, hr: 60, ht: 45, hn: 55 };   // hn : notification de températ
     var mine = document.querySelector('meta[name="mcs-build"]').content;
     fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.text(); }).then(function(t){
       var m = t.match(/name="mcs-build" content="([^"]+)"/);
-      if (m && m[1] !== mine && m[1] !== '20261222133537') location.replace(location.pathname + '?b=' + m[1]);
+      if (m && m[1] !== mine && m[1] !== '20261223075646') location.replace(location.pathname + '?b=' + m[1]);
     }).catch(function(){});
   } catch(e) {}
 })();
@@ -245,6 +245,9 @@ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:d
 /* Menu « ··· » et recherche de cellule (29/11/2026) */
 #moreMenu{position:fixed;z-index:40;right:12px;background:#fff;border:1px solid var(--rule);border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.18);padding:4px;min-width:230px}
 #moreMenu button{display:flex;align-items:center;gap:12px;width:100%;height:46px;padding:0 12px;border:0;background:none;font:600 16px var(--sans);color:var(--ink);text-align:left;border-radius:6px}
+/* Mise à jour de MCS Studio en attente (23/12/2026) : point sur « ··· », pastille dans le menu ; bleu, le vert et l'orange disent l'état des machines */
+#moreBtn{position:relative}#moreBtn .nd{display:none;position:absolute;left:27px;top:8px;width:8px;height:8px;border-radius:50%;background:var(--blue);box-shadow:0 0 0 2px #fff}#moreBtn.maj .nd{display:block}
+#mPcUp{margin-left:auto;font-style:normal;font-size:13px;line-height:1;color:var(--blue);background:#E7EEF7;border-radius:4px;padding:5px 8px}
 #moreMenu button:active{background:#F1F3F6}#moreMenu button.mute{color:var(--muted)}#moreMenu .msep{height:1px;background:var(--rule);margin:4px 8px}
 /* Paramètres (29/11/2026) : notifications, compte, version */
 :is(#setView,#pcView){position:fixed;inset:0;background:#fff;z-index:16;display:flex;flex-direction:column;max-width:640px;margin:0 auto;padding:calc(var(--sat) + 6px) 12px calc(8px + var(--sab));overflow:hidden}
@@ -448,7 +451,7 @@ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:d
     <div id="tabs" class="tabs hidden"></div>
     <div id="single" class="single hidden"></div>
     <button class="out rapbtn" id="rapBtn" aria-label="Rapports" title="Rapports"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg></button>
-    <button class="out" id="moreBtn" aria-label="Plus" title="Plus"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
+    <button class="out" id="moreBtn" aria-label="Plus" title="Plus"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg><i class="nd"></i></button>
   </div>
   <div class="sub hidden" id="upd"></div>
   <main>
@@ -459,7 +462,7 @@ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:d
 
 <div id="curBar" class="hidden"></div>
 <div id="rapView" class="hidden"></div>
-<div id="moreMenu" class="hidden"><button id="mCell"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="7.5" width="12" height="13.5" rx="2.5"/><path d="M5.8 7.5V5.8a1.2 1.2 0 0 1 1.2-1.2h0a1.2 1.2 0 0 1 1.2 1.2V7.5zM10.8 7.5V5.8a1.2 1.2 0 0 1 1.2-1.2h0a1.2 1.2 0 0 1 1.2 1.2V7.5z" fill="currentColor" stroke="none"/><path d="M20 5v15.5M18.2 6.8L20 5l1.8 1.8M18.2 18.7L20 20.5l1.8-1.8"/></svg><span>Recherche de cellule</span></button><button id="mPc" class="hidden"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="12" rx="1.8"/><path d="M9 20h6M12 16.5V20"/></svg><span>MCS Studio</span></button><button id="mSim" class="hidden"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg><span id="mSimT">Simulation</span></button><button id="mSet"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg><span>Paramètres</span></button><button id="mOut" class="hidden"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M9 8l-4 4 4 4M5 12h10"/></svg><span>Déconnexion</span></button></div>
+<div id="moreMenu" class="hidden"><button id="mCell"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="7.5" width="12" height="13.5" rx="2.5"/><path d="M5.8 7.5V5.8a1.2 1.2 0 0 1 1.2-1.2h0a1.2 1.2 0 0 1 1.2 1.2V7.5zM10.8 7.5V5.8a1.2 1.2 0 0 1 1.2-1.2h0a1.2 1.2 0 0 1 1.2 1.2V7.5z" fill="currentColor" stroke="none"/><path d="M20 5v15.5M18.2 6.8L20 5l1.8 1.8M18.2 18.7L20 20.5l1.8-1.8"/></svg><span>Recherche de cellule</span></button><button id="mPc" class="hidden"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="12" rx="1.8"/><path d="M9 20h6M12 16.5V20"/></svg><span>MCS Studio</span><em id="mPcUp" class="hidden">Mise à jour</em></button><button id="mSim" class="hidden"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg><span id="mSimT">Simulation</span></button><button id="mSet"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg><span>Paramètres</span></button><button id="mOut" class="hidden"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M9 8l-4 4 4 4M5 12h10"/></svg><span>Déconnexion</span></button></div>
 <div id="cellView" class="hidden"></div>
 <div id="setView" class="hidden"></div>
 <div id="pcView" class="hidden"></div>
@@ -633,13 +636,15 @@ function showLogin(){
   if (loginFormHome && !loginFormEl.isConnected) { loginFormEl.querySelector("#pass").value = ""; loginFormHome.appendChild(loginFormEl); }
   $("appView").classList.add("hidden"); $("loginView").classList.remove("hidden"); clearInterval(timer); timer = null; closeStream(); }
 function showApp(){
-  if (!myRole) loadRole().then(() => { if (myRole !== "admin" && myRole !== "user") { store.set("mcs_refresh", null); idToken = null; showLogin(); $("loginErr").textContent = friendly("NOACCESS"); } else { if (rapIdx) rapRefreshList(); const pid = store.get("mcs_push_id"); if (pid) dbPut("push/subs/" + pid + "/uid", accountUid()).catch(() => {}); if (isAdmin()) { refresh(); loadHist(); openStream(); } } }).catch(() => {});
+  if (!myRole) loadRole().then(() => { if (myRole !== "admin" && myRole !== "user") { store.set("mcs_refresh", null); idToken = null; showLogin(); $("loginErr").textContent = friendly("NOACCESS"); } else { majPcCheck(); if (rapIdx) rapRefreshList(); const pid = store.get("mcs_push_id"); if (pid) dbPut("push/subs/" + pid + "/uid", accountUid()).catch(() => {}); if (isAdmin()) { refresh(); loadHist(); openStream(); } } }).catch(() => {});
   $("loginView").classList.add("hidden"); $("appView").classList.remove("hidden");
   refresh(); loadHist(); openStream(); cellsRefresh();
+  if (myRole) majPcCheck();
   // Filet de sécurité : relecture complète toutes les 30 s, graphes toutes les 60 s ; l'affichage vit surtout du flux en direct
   // 01/12/2026 (quota) : flux en direct actif → relecture complète toutes les 5 min seulement (avant : 30 s, soit tout l'état
   // retéléchargé 120 fois par heure) ; graphes relus quand le PC en annonce un nouveau (histAt), sinon toutes les 10 min
   if (!timer) { timer = setInterval(() => { if (document.hidden) return; ++tick; const live = es && es.readyState === 1;
+    if (tick % 10 === 0) majPcCheck();
     if (!live || tick % 10 === 0) refresh(); if (!live ? tick % 2 === 0 : tick % 20 === 0) loadHist(); }, 30000); }
 }
 setInterval(() => { if (timer) scheduleRender(); }, 5000);
@@ -1084,12 +1089,14 @@ document.addEventListener("visibilitychange", () => {
   if (document.hidden) { closeStream(); clearTimeout(esTimer); return; }
   // Retour au premier plan : fraîcheur remise à « connexion… » le temps du premier envoi (pas de faux « reçu il y a 10 min »)
   pageStart = Date.now(); rxAt = {}; rxUpd = {}; lastRxAny = 0;
-  if (timer) { refresh(); loadHist(); if (!es) openStream(); }
+  if (timer) { refresh(); loadHist(); majPcCheck(); if (!es) openStream(); }
 });
 
 // ---------- affichage ----------
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const num = (x, d) => x == null ? "–" : Number(x).toLocaleString("fr-FR", { minimumFractionDigits:d, maximumFractionDigits:d });
+// Valeur écrite sur une courbe : tension et courant avec une décimale, température sans (même règle que Fmt.Measure sur le PC)
+const meas = (v, unit, sp = " ") => (unit === "°C" ? Math.round(v) : num(v, 1)) + sp + unit;
 function stateStyle(m){
   const s = m.state || "";
   if (s === "En marche") return ["var(--blue)","#E7EEF7","var(--blue)"];   // PC : pastille bleue pendant un cycle
@@ -1137,7 +1144,7 @@ function render(){
   const stale = real.length > 0 && (netDown || freshest > STALE_MS);
   if (!keys.length) {
     $("tabs").classList.add("hidden"); $("single").classList.add("hidden");
-    $("list").innerHTML = '<div class="empty">Aucune machine reçue pour l\'instant.<br>Vérifiez dans MCS Studio : Réglages › Suivi téléphone.</div>'; return;
+    $("list").innerHTML = '<div class="empty">Aucune machine reçue pour l\'instant.<br>Vérifiez dans MCS Studio : Paramètres › Appli téléphone.</div>'; return;
   }
   // Machine affichée : celle choisie (mémorisée sur le téléphone), sinon la première en marche, sinon la première
   const dash = isDesk();   // ordinateur : onglet « Tableau de bord » en premier (01/12/2026)
@@ -1575,7 +1582,7 @@ function drawChart(key, pts){
     clipOn(); line(); g.strokeStyle = col; g.lineWidth = 1.6; g.lineJoin = "round"; g.stroke(); g.restore();
     const lv = [...pts].reverse().find(p => p[idx] != null);
     if (lv && lv[0] >= v0 - 1e-9 && lv[0] <= v1 + 1e-9) pills.push(() => {
-      const lab = (unit === "°C" ? Math.round(lv[idx]) : num(lv[idx], unit === "V" ? 1 : 0)) + " " + unit;
+      const lab = meas(lv[idx], unit);
       g.font = "600 11px " + MONO; const tw = g.measureText(lab).width;
       const vy = Math.max(top, Math.min(bot, Y(lv[idx])));
       const px = X(lastX); let lx = Math.min(px + 2, W - 1 - tw);   // à droite, calée sur le bord (déborde dans la marge droite)
@@ -1643,7 +1650,7 @@ function drawChart(key, pts){
       const y = Math.max(l.top, Math.min(l.bot, l.Y(v)));
       g.fillStyle = "#fff"; g.beginPath(); g.arc(cx, y, 4.5 * k, 0, 7); g.fill();
       g.fillStyle = l.col; g.beginPath(); g.arc(cx, y, 3.2 * k, 0, 7); g.fill();
-      const lab = (l.unit === "°C" ? Math.round(v) : num(v, l.unit === "V" ? 1 : 0)) + " " + l.unit;
+      const lab = meas(v, l.unit);
       g.font = "700 " + (13 * k) + "px " + MONO; const tw = g.measureText(lab).width;
       const lx = right ? cx + 8 * k : cx - 8 * k - tw, ly = Math.min(Math.max(y - 12 * k, l.top + 8 * k), l.bot - 8 * k);
       g.textAlign = "left"; g.textBaseline = "middle"; g.lineJoin = "round"; g.lineWidth = 4 * k; g.strokeStyle = "#fff"; g.strokeText(lab, lx, ly);
@@ -1680,7 +1687,7 @@ function curBarShow(on, best, m, lanes){
   const bar = $("curBar"), vv = window.visualViewport;
   if (!on || !best || !vv) { bar.classList.add("hidden"); return; }
   bar.innerHTML = '<div class="t">' + curTimeText(m, best[0]) + '</div><div class="vals">' + lanes.map(l => { const v = best[l.idx]; if (v == null || isNaN(v)) return "";
-    return '<span style="color:' + l.col + '">' + (l.unit === "°C" ? Math.round(v) : num(v, l.unit === "V" ? 1 : 0)) + '\u00A0' + l.unit + '</span>'; }).join("") + '</div>';
+    return '<span style="color:' + l.col + '">' + meas(v, l.unit, '\u00A0') + '</span>'; }).join("") + '</div>';
   if (rotA) { bar.style.width = pageW() + "px"; bar.style.transform = "none"; bar.classList.remove("hidden"); return; }
   bar.style.width = (vv.width * vv.scale) + "px";
   bar.style.transform = "translate(" + vv.pageLeft + "px," + vv.pageTop + "px) scale(" + (1 / vv.scale) + ")";
@@ -1873,6 +1880,14 @@ async function waitResult(key, at, n){
 const PC_MAX = { open: 110, close: 50, restart: 150, update: 340 };   // s : au-delà, on n'attend plus le résultat
 const PC_DOING = { open: "Ouverture…", close: "Fermeture…", restart: "Redémarrage…", update: "Mise à jour en cours, 1 à 2 min…" };
 let pcs = null, pcSel = null, pcEs = null, pcTimer = null, pcWait = null, pcMsg = null, pcErr = false, pcHeard = {}, pcAsked = {}, pcCo = {}, pcSig = "";
+// Mise à jour en attente : le PC l'annonce dans pc/<PC> quand une version est déposée. Lue à l'ouverture, au retour au premier plan
+// et toutes les 5 min (≈ 1 ko) ; écran MCS Studio ouvert : suivie en direct. PC muet depuis plus de 90 min (éteint) : pas signalée.
+function majPcMark(o){
+  const on = isAdmin() && Object.values(o || {}).some(p => p && p.upd && p.busy !== "update" && Date.now() - (p.at || 0) < 5400e3);
+  $("moreBtn").classList.toggle("maj", on); $("mPcUp").classList.toggle("hidden", !on);
+  $("moreBtn").setAttribute("aria-label", on ? "Plus, mise à jour en attente" : "Plus");
+}
+async function majPcCheck(){ if (!isAdmin()) return majPcMark(null); if (document.hidden || pcVis()) return; try { majPcMark(await dbGet("pc")); } catch(e){} }   // hors ligne : dernier état gardé
 const pcVis = () => !$("pcView").classList.contains("hidden");
 const pcId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 function pcOpen(){ if (!isAdmin()) return; pcs = null; pcMsg = null; pcErr = false; pcSig = ""; $("pcView").classList.remove("hidden"); pcDraw(); pcListen(); }
@@ -1894,7 +1909,7 @@ async function pcListen(){
     if (!seg.length) pcs = merge ? Object.assign({}, pcs, d.data) : d.data || {};
     else { pcs = pcs || {}; if (seg.length === 1) { if (d.data === null) delete pcs[seg[0]]; else pcs[seg[0]] = merge ? Object.assign({}, pcs[seg[0]], d.data) : d.data; } }
     if (!first && seg.length && d.data) pcHeard[seg[0]] = Date.now();   // le premier envoi est l'état gardé en ligne, pas une réponse
-    pcErr = false; pcResult();
+    pcErr = false; pcResult(); majPcMark(pcs);
     if (first) { first = false; Object.keys(pcs).forEach(pcPing); }
     pcDraw();
   };
@@ -2079,7 +2094,7 @@ function rapListBody(){
   let h = '<div class="rcount">'+(rapLoading && !rapIdx ? "Chargement…" : (rapQ ? rows.length + ' rapport'+(rows.length > 1 ? 's' : '')+' pour « '+esc(rapQ)+' »' : rapVis().length.toLocaleString("fr-FR") + ' rapport' + (rapVis().length > 1 ? 's' : '')) + ' · disponibles même PC éteint')+'</div>'
     + '<div id="rapMsg"></div><div class="rlist">';
   if (!rapIdx && rapLoading) h += '<div class="rload">Chargement des rapports…</div>';
-  else if (!rows.length) h += '<div class="rload">'+(rapQ ? 'Aucun rapport pour « '+esc(rapQ)+' »' : 'Aucun rapport archivé pour l\'instant.<br>Le PC les copie au fil de l\'eau (Paramètres › Rapports sur le téléphone).')+'</div>';
+  else if (!rows.length) h += '<div class="rload">'+(rapQ ? 'Aucun rapport pour « '+esc(rapQ)+' »' : 'Aucun rapport archivé pour l\'instant.<br>Le PC les copie au fil de l\'eau (Paramètres › Rapports en ligne).')+'</div>';
   let mon = "";
   rows.slice(0, 400).forEach(r => {
     const d = new Date(rapEnd(r)), mk = d.getFullYear() + "-" + d.getMonth();
@@ -2177,7 +2192,7 @@ function rapRefreshList(){ const b = $("rapBody"); if (!b) return rapDraw(); b.i
 function rapBatt(){
   const one = (rapIdx || []).find(r => r.id === rapParc) || {};
   const pas = one.pa ? (rapIdx || []).filter(r => sameParc(r.pa, one.pa) && r.sim === one.sim) : [one];
-  pas.sort((a, b) => (a.d || 0) - (b.d || 0));
+  pas.sort((a, b) => rapEnd(a) - rapEnd(b));   // date de fin, comme la liste (23/12/2026)
   const withPc = pas.filter(r => r.pc != null && !r.it).slice(-6);
   const last = withPc[withPc.length - 1], prev = withPc[withPc.length - 2];
   const dd = d => { const x = new Date(d || 0); return String(x.getDate()).padStart(2, "0") + "/" + String(x.getMonth() + 1).padStart(2, "0"); };
@@ -2185,12 +2200,12 @@ function rapBatt(){
     + '<div class="bhead"><b>'+esc(rapLabel(one))+'</b><span>'+esc([one.bt, pas.length + ' passage' + (pas.length > 1 ? 's' : '')].filter(Boolean).join(" · "))+'</span></div>';
   if (withPc.length) {
     h += '<div class="bars"><div class="th" style="bottom:80%"><i>seuil 80 %</i></div>'+withPc.map(r => '<div class="b'+(r === last ? ' cur' : '')+'" style="height:'+Math.max(2, Math.min(100, r.pc))+'%"><span>'+r.pc+' %</span></div>').join("")+'</div>'
-      + '<div class="blab">'+withPc.map(r => '<span>'+dd(r.d)+(withPc.length <= 3 ? '/'+new Date(r.d || 0).getFullYear() : withPc.length <= 4 ? '/'+String(new Date(r.d || 0).getFullYear()).slice(2) : '')+'</span>').join("")+'</div>';
+      + '<div class="blab">'+withPc.map(r => '<span>'+dd(rapEnd(r))+(withPc.length <= 3 ? '/'+new Date(rapEnd(r)).getFullYear() : withPc.length <= 4 ? '/'+String(new Date(rapEnd(r)).getFullYear()).slice(2) : '')+'</span>').join("")+'</div>';
     if (prev) { const dlt = last.pc - prev.pc;
-      h += '<div class="rnote" style="margin:0 0 6px;font-weight:600;color:var(--'+(last.pc >= 80 ? 'muted' : 'warn')+')">'+(dlt === 0 ? 'Stable' : (dlt > 0 ? '+' : '−') + Math.abs(dlt) + ' point' + (Math.abs(dlt) > 1 ? 's' : ''))+' depuis le passage du '+dd(prev.d)+(last.pc < 80 ? ' · sous le seuil de réforme' : '')+'</div>'; }
+      h += '<div class="rnote" style="margin:0 0 6px;font-weight:600;color:var(--'+(last.pc >= 80 ? 'muted' : 'warn')+')">'+(dlt === 0 ? 'Stable' : (dlt > 0 ? '+' : '−') + Math.abs(dlt) + ' point' + (Math.abs(dlt) > 1 ? 's' : ''))+' depuis le passage du '+dd(rapEnd(prev))+(last.pc < 80 ? ' · sous le seuil de réforme' : '')+'</div>'; }
   }
   [...pas].reverse().forEach(r => {
-    const d = new Date(r.d || 0), ds = dd(r.d) + "/" + d.getFullYear();
+    const d = new Date(rapEnd(r)), ds = dd(rapEnd(r)) + "/" + d.getFullYear();
     const res = r.it ? '<em style="font-style:normal;color:var(--muted)">'+(r.iw ? "non mesurée" : "interrompu")+'</em>' : r.pc != null ? '<em style="font-style:normal;color:var(--'+pcVar(r.pc)+')">'+(r.ah != null ? r.ah + ' Ah · ' : '')+r.pc+' %</em>' : '';
     h += '<div class="pitem"><div class="w"><b>'+ds+(res ? ' · ' + res : '')+'</b><span>'+esc([r.ot ? "OT " + r.ot : null, r.ma, r.au ? "autonomie " + r.au + (r.c5 ? " C5" : "") : r.mo, r.mc].filter(Boolean).join(" · "))+'</span></div>'
       + (r.pdf ? '<button class="pdf" data-pdf="'+esc(r.id)+'"><svg width="14" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>PDF</button>' : '')
@@ -2242,7 +2257,7 @@ function rapMail(id){
   modalCtx = { key, act: "mail", fromRap: true };
   $("mList").classList.add("hidden"); $("mGo").className = "go"; $("mGo").disabled = false;
   askMail({ id: rapLabel(r), ot: r.ot, finished: null, report: { file: r.f, ok: base.ok, recips } });
-  const d = new Date(r.d || 0); $("mText").textContent += (r.d ? ($("mText").textContent ? " · " : "") + "cycle du " + String(d.getDate()).padStart(2, "0") + "/" + String(d.getMonth() + 1).padStart(2, "0") + "/" + d.getFullYear() : "");
+  const d = new Date(rapEnd(r)); $("mText").textContent += (r.d ? ($("mText").textContent ? " · " : "") + "cycle terminé le " + String(d.getDate()).padStart(2, "0") + "/" + String(d.getMonth() + 1).padStart(2, "0") + "/" + d.getFullYear() : "");
 }
 // Envoi depuis le téléphone quand le PC n'est pas joignable : le PDF archivé est joint, le mail part de ce téléphone
 let shareFile = null, shareText = "";
