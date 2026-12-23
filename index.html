@@ -6,6 +6,7 @@
 <meta http-equiv="Content-Security-Policy" content="script-src 'unsafe-inline' 'self'; worker-src 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
+<meta name="color-scheme" content="light">   <!-- fond blanc dès l'ouverture, même téléphone en mode sombre (23/12/2026) -->
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="mobile-web-app-capable" content="yes">
@@ -14,21 +15,22 @@
 <link rel="apple-touch-icon" href="icon-192.png?v=4">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=4">   <!-- icône de l'onglet (navigateur d'ordinateur, 01/12/2026) -->
 <title>MCS Suivi</title>
-<meta name="mcs-build" content="20261223115729">
+<meta name="mcs-build" content="20261223195953">
 <script>
 // Seuils du PC (Paramètres › Seuils) : valeurs par défaut tant qu'ils ne sont pas lus
 let TH = { hg: 80, hr: 60, ht: 45, hn: 55 };   // hn : notification de température (01/12/2026, 55 °C inclus)
 
-// GitHub Pages garde la page 10 min en cache : à chaque ouverture, on relit la version en ligne (adresse unique = pas de cache)
-// et on recharge aussitôt si elle est plus récente. Les mises à jour arrivent ainsi dès la publication.
+// Ouverture (23/12/2026) : la page vient de la copie du téléphone, donc tout de suite. version.txt (14 octets) dit s'il y en a une plus
+// récente : dans ce cas on la charge aussitôt (« ?b=… » = lue sur le réseau, voir sw.js), une seule fois par version.
 (function(){
   try {
-    // « ?b=… » ne sert qu'à contourner le cache au rechargement : retiré de l'adresse aussitôt (01/12/2026)
-    if (/[?&]b=/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash);
-    var mine = document.querySelector('meta[name="mcs-build"]').content;
-    fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.text(); }).then(function(t){
-      var m = t.match(/name="mcs-build" content="([^"]+)"/);
-      if (m && m[1] !== mine && m[1] !== '20261223115729') location.replace(location.pathname + '?b=' + m[1]);
+    // « ?b=… » ne sert qu'au rechargement : retiré de l'adresse aussitôt (01/12/2026), la machine d'une notification est gardée
+    var q = new URLSearchParams(location.search), m = q.get('m');
+    if (q.has('b')) history.replaceState(null, '', location.pathname + (m ? '?m=' + encodeURIComponent(m) : '') + location.hash);
+    var mine = document.querySelector('meta[name="mcs-build"]').content; if (!/^\d{14}$/.test(mine)) return;
+    fetch('version.txt?x=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.text(); }).then(function(v){
+      v = v.trim(); if (!/^\d{14}$/.test(v) || v <= mine || sessionStorage.getItem('mcs_upd') === v) return;
+      sessionStorage.setItem('mcs_upd', v); location.replace(location.pathname + '?b=' + v + (m ? '&m=' + encodeURIComponent(m) : ''));
     }).catch(function(){});
   } catch(e) {}
 })();
@@ -81,7 +83,7 @@ main{flex:1;min-height:0;display:flex;flex-direction:column}
 .fresh .live{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--ok);margin-right:5px;vertical-align:1px}
 .lk{height:18px;margin-left:8px;vertical-align:-3px;color:var(--muted);flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.state+.lk{margin-left:2px}
 .fresh.bad{color:var(--warn);font-weight:600}.fresh.bad .live{background:var(--warn)}
-#list.old .band .v,.dt.old .dv>span:not(.dtp):not(.dfe),.dt.old .dtp b{opacity:.4}.dtp b{font-weight:inherit}
+#list.boot .acts{opacity:.4;pointer-events:none}#list.old .band .v,.dt.old .dv>span:not(.dtp):not(.dfe),.dt.old .dtp b{opacity:.4}.dtp b{font-weight:inherit}
 .idl{font-size:14.5px;color:#444;margin-top:5px}
 .idl b{color:var(--ink);font-weight:600}
 .res{border-left:4px solid;padding:7px 10px;margin-top:9px}
@@ -534,9 +536,13 @@ if (matchMedia("(pointer:coarse)").matches) {
 const pageW = () => rotA ? innerHeight : innerWidth;
 const store = {
   get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } },
-  set(k,v){ try { v==null ? localStorage.removeItem(k) : localStorage.setItem(k,v); } catch(e){} }
+  set(k,v){ try { v==null ? localStorage.removeItem(k) : localStorage.setItem(k,v); } catch(e){}
+    if (k === "mcs_refresh" && v == null) ["mcs_tok", "mcs_role", "mcs_snap"].forEach(x => this.set(x, null)); }   // déconnecté : rien n'est gardé
 };
 let idToken = null, tokenUntil = 0, timer = null, machines = {}, pending = {};
+// Jeton d'une heure gardé d'une ouverture à l'autre (23/12/2026) : pas d'aller-retour de connexion avant les premières mesures
+function setToken(t, sec){ idToken = t; tokenUntil = Date.now() + (parseInt(sec) || 3600) * 1000 - 120000; store.set("mcs_tok", JSON.stringify({ t: idToken, u: tokenUntil })); }
+try { const k = JSON.parse(store.get("mcs_tok") || "null"); if (k && store.get("mcs_refresh") && k.u > Date.now()) { idToken = k.t; tokenUntil = k.u; } } catch(e){}
 
 // ---------- connexion (REST Firebase Auth) ----------
 async function signIn(email, password){
@@ -546,22 +552,23 @@ async function signIn(email, password){
   });
   const j = await r.json();
   if (!r.ok) throw new Error(j.error && j.error.message || "Connexion refusée");
-  idToken = j.idToken; tokenUntil = Date.now() + (parseInt(j.expiresIn)||3600)*1000 - 120000;
+  setToken(j.idToken, j.expiresIn);
   store.set("mcs_refresh", j.refreshToken);
   store.set("mcs_email", email);
 }
 // Adresse du compte connecté : gardée à la connexion, sinon lue dans le jeton (téléphones déjà connectés)
 // Comptes (30/11/2026) : comptes/<uid> = { mail, role: "admin" | "user" | "off", at }. « user » = tout sauf supprimer un
 // rapport ; « off » = accès retiré (gardé pour pouvoir le rendre). Les règles Firebase appliquent la même chose côté serveur.
-let myRole = null;
+let myRole = null, roleSeen = false;   // roleSeen : relu en ligne depuis l'ouverture (le rôle gardé ne sert qu'à afficher tout de suite)
 function accountUid(){ try { const j = JSON.parse(atob((idToken || "").split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))); return j.user_id || j.sub || ""; } catch(e){ return ""; } }
 const isAdmin = () => myRole === "admin";
 async function loadRole(){
   await ensureToken();
   const me = await dbGet("comptes/" + accountUid());
-  if (me && me.role) { myRole = me.role; return; }
+  if (me && me.role) { myRole = me.role; roleSeen = true; store.set("mcs_role", myRole); return; }
   // Aucun compte enregistré : installation d'avant les comptes, le PC inscrit le sien comme administrateur à son prochain passage
-  try { myRole = (await dbGet("comptes")) ? "off" : "admin"; } catch(e){ myRole = "off"; }   // lecture refusée par les règles : compte inconnu
+  try { myRole = (await dbGet("comptes")) ? "off" : "admin"; } catch(e){ if (e.message !== "Accès refusé") throw e; myRole = "off"; } roleSeen = true;   // réseau coupé : pas une réponse, on ne déconnecte jamais pour ça
+    // lecture refusée par les règles : compte inconnu
 }
 function accountEmail(){
   const m = store.get("mcs_email"); if (m) return m;
@@ -577,13 +584,13 @@ async function ensureToken(){
   });
   const j = await r.json();
   if (!r.ok) { store.set("mcs_refresh", null); throw new Error("NOLOGIN"); }
-  idToken = j.id_token; tokenUntil = Date.now() + (parseInt(j.expires_in)||3600)*1000 - 120000;
+  setToken(j.id_token, j.expires_in);
   store.set("mcs_refresh", j.refresh_token);
 }
 async function dbGet(path){
   await ensureToken();
   const r = await fetch(CFG.db + "/" + path + ".json?auth=" + encodeURIComponent(idToken), { cache: "no-store" });   // jamais une liste périmée du cache du navigateur
-  if (r.status === 401) { idToken = null; throw new Error("Accès refusé"); }
+  if (r.status === 401) { idToken = null; store.set("mcs_tok", null); throw new Error("Accès refusé"); }
   if (!r.ok) throw new Error("Erreur " + r.status);
   const t = await r.text(); usageAdd(new TextEncoder().encode(t).length + USAGE_HDR);
   return JSON.parse(t);
@@ -637,7 +644,7 @@ function showLogin(){
   if (loginFormHome && !loginFormEl.isConnected) { loginFormEl.querySelector("#pass").value = ""; loginFormHome.appendChild(loginFormEl); }
   $("appView").classList.add("hidden"); $("loginView").classList.remove("hidden"); clearInterval(timer); timer = null; closeStream(); }
 function showApp(){
-  if (!myRole) loadRole().then(() => { if (myRole !== "admin" && myRole !== "user") { store.set("mcs_refresh", null); idToken = null; showLogin(); $("loginErr").textContent = friendly("NOACCESS"); } else { majPcCheck(); if (rapIdx) rapRefreshList(); const pid = store.get("mcs_push_id"); if (pid) dbPut("push/subs/" + pid + "/uid", accountUid()).catch(() => {}); if (isAdmin()) { refresh(); loadHist(); openStream(); } } }).catch(() => {});
+  const was = myRole; if (!roleSeen) loadRole().then(() => { if (myRole !== "admin" && myRole !== "user") { store.set("mcs_refresh", null); idToken = null; showLogin(); $("loginErr").textContent = friendly("NOACCESS"); } else { majPcCheck(); if (rapIdx) rapRefreshList(); const pid = store.get("mcs_push_id"); if (pid) dbPut("push/subs/" + pid + "/uid", accountUid()).catch(() => {}); if (isAdmin() !== (was === "admin")) { refresh(); loadHist(); openStream(); } } }).catch(() => {});
   $("loginView").classList.add("hidden"); $("appView").classList.remove("hidden");
   refresh(); loadHist(); openStream(); cellsRefresh();
   if (myRole) majPcCheck();
@@ -649,6 +656,18 @@ function showApp(){
     if (!live || tick % 10 === 0) refresh(); if (!live ? tick % 2 === 0 : tick % 20 === 0) loadHist(); }, 30000); }
 }
 setInterval(() => { if (timer) scheduleRender(); }, 5000);
+// Dernières mesures gardées sur le téléphone (23/12/2026) : affichées en pâle dès l'ouverture, « connexion… », sans bouton actif, le temps
+// que les vraies arrivent. Jamais plus de 12 s : ensuite la règle habituelle (« reçu il y a… ») s'applique.
+let boot = false;
+function snapSave(){ if (!boot && Object.keys(realM).length) store.set("mcs_snap", JSON.stringify(realM)); }
+function snapShow(){
+  try { realM = JSON.parse(store.get("mcs_snap") || "null") || {}; } catch(e){ realM = {}; }
+  myRole = store.get("mcs_role");
+  $("loginView").classList.add("hidden"); $("appView").classList.remove("hidden");
+  if (!Object.keys(realM).length) return;
+  boot = true; setTimeout(() => { if (boot) { boot = false; render(); } }, 12000);
+  mergeMachines(); render();
+}
 let tick = 0, es = null, esSim = null, esTimer = null, hists = {}, renderPending = false;
 // 30/11/2026 : la simulation a ses propres nœuds (simState, simHist), lus par les seuls comptes admin ; un compte
 // utilisateur ne voit rien de la simulation (machines, rapports, notifications)
@@ -700,7 +719,7 @@ async function openStream(){
     const onData = (e, merge) => {
       usageAdd((e.data || "").length + 24);
       let d; try { d = JSON.parse(e.data); } catch(x){ return; }
-      applyAt(sim, d.path, d.data, merge); mergeMachines(); noteRx(); scheduleRender();
+      applyAt(sim, d.path, d.data, merge); if (!sim) boot = false; mergeMachines(); noteRx(); scheduleRender();
     };
     src.addEventListener("put", e => onData(e, false));
     src.addEventListener("patch", e => onData(e, true));
@@ -814,7 +833,7 @@ $("mPc").addEventListener("click", () => { moreClose(); pcOpen(); });
 $("mOut").addEventListener("click", () => { moreClose(); doLogout(); });
 async function doLogout(){
   if (!confirm(onPhone() ? "Se déconnecter de ce téléphone ?" : "Se déconnecter de cet ordinateur ?")) return;
-  await pushOff(); store.set("mcs_refresh", null); idToken = null; myRole = null; $("setView").classList.add("hidden"); pcClose(); showLogin();
+  await pushOff(); store.set("mcs_refresh", null); idToken = null; myRole = null; roleSeen = false; $("setView").classList.add("hidden"); pcClose(); showLogin();
 }
 $("mCell").addEventListener("click", () => { moreClose(); cellOpen(); });
 $("mSim").addEventListener("click", () => { moreClose(); demoSet(!demoOn); });
@@ -1088,7 +1107,7 @@ function cellRun(rebuildSeg){
 }
 // Appli réduite : flux en direct coupé tout de suite (aucune consommation Firebase en arrière-plan), rouvert au retour
 document.addEventListener("visibilitychange", () => {
-  if (document.hidden) { closeStream(); clearTimeout(esTimer); return; }
+  if (document.hidden) { snapSave(); closeStream(); clearTimeout(esTimer); return; }
   // Retour au premier plan : fraîcheur remise à « connexion… » le temps du premier envoi (pas de faux « reçu il y a 10 min »)
   pageStart = Date.now(); rxAt = {}; rxUpd = {}; lastRxAny = 0;
   if (timer) { refresh(); loadHist(); majPcCheck(); if (!es) openStream(); }
@@ -1115,7 +1134,7 @@ async function refresh(){
   try {
     dbGet("config/seuils").then(t => { if (t && t.hg) { TH = { hg: +t.hg, hr: +t.hr, ht: +t.ht, hn: t.hn != null ? +t.hn : 55 }; scheduleRender(); } }).catch(() => {});
     const [data, sd] = await Promise.all([dbGet("state"), isAdmin() ? dbGet("simState") : null]);
-    realM = data || {}; simM = sd || {}; mergeMachines(); netDown = false;
+    realM = data || {}; simM = sd || {}; boot = false; mergeMachines(); netDown = false; snapSave();
     noteRx(); render();
   } catch(err){
     if (err.message === "NOLOGIN") { showLogin(); return; }
@@ -1130,7 +1149,7 @@ function render(){
   // Écran Rapports ouvert : le suivi du mail y est recopié
   for (const k in pending) if (k === (modalCtx && modalCtx.key) && modalCtx.fromRap) rapNote(pending[k]);
   // Le PC signale un nouveau graphe (changement d'étape, fin de cycle, ou toutes les 60 s) : on le recharge aussitôt
-  for (const k in machines) {
+  if (!boot) for (const k in machines) {
     const ha = machines[k] && machines[k].histAt;
     if (ha && ha !== seenHistAt[k]) { seenHistAt[k] = ha; if (!histLoading) { histLoading = true; setTimeout(() => { histLoading = false; loadHist(); }, 800); } }
   }
@@ -1189,7 +1208,7 @@ function render(){
     : "Plus rien reçu de MCS Studio depuis " + (freshest < 60000 ? Math.round(freshest/1000) + " s" : ago(freshest)) + " : PC éteint, MCS Studio fermé ou pas d'Internet à l'atelier. Dernières valeurs reçues ci-dessous.";
   $("list").innerHTML = card(m, isStale(m));
   // Valeurs plus en direct (rien reçu depuis 12 s, téléphone hors ligne, machine muette) : grisées, pour ne pas les croire actuelles
-  $("list").classList.toggle("old", notLive(m));
+  $("list").classList.toggle("old", boot || notLive(m)); $("list").classList.toggle("boot", boot);
   fitText();
   drawChart(selected, chartPts(machines[selected]));
   document.querySelectorAll("[data-act]").forEach(b => b.addEventListener("click", () => askAction(b.dataset.key, b.dataset.act)));
@@ -1207,7 +1226,7 @@ function dashHtml(keys){
     const cur = si >= 0 ? act[si] : null;
     const fe = active ? endInfo(m) : null;
     const tot = parseFloat(/min$/.test(m.total || "") ? "0." + String(parseInt(m.total)).padStart(2, "0") : String(m.total || "").replace("h", ".")) || 0, frac = active && m.h != null && tot ? Math.min(1, m.h / (Math.floor(tot) + (tot % 1) / 0.6)) : 0;
-    let h = '<div class="dt'+(live ? '' : ' old')+'" data-go="'+esc(k)+'"><div class="dh"><span class="dot" style="background:'+(live ? 'var(--ok)' : 'var(--warn)')+'"></span><b>'+esc((m.name || k).replace(/ · simulateur$/, ""))+'</b>'+(m.sim ? '<span class="sim">SIM</span>' : '')+'<span class="state" style="color:'+fg+';background:'+bg+'">'+esc(pill)+'</span></div>';
+    let h = '<div class="dt'+(live && !boot ? '' : ' old')+'" data-go="'+esc(k)+'"><div class="dh"><span class="dot" style="background:'+(live ? 'var(--ok)' : 'var(--warn)')+'"></span><b>'+esc((m.name || k).replace(/ · simulateur$/, ""))+'</b>'+(m.sim ? '<span class="sim">SIM</span>' : '')+'<span class="state" style="color:'+fg+';background:'+bg+'">'+esc(pill)+'</span></div>';
     h += '<div class="db">'+esc([m.id, m.battery].filter(Boolean).join(" · ") || "\u00a0")+'</div>';
     h += '<div class="dv"><span style="color:var(--volt)">'+(m.v != null ? num(m.v,1)+'\u00a0V' : '–')+'</span><span style="color:var(--amp)">'+(m.a != null ? num(m.a,1)+'\u00a0A' : '–')+'</span><span class="dtp" style="color:var(--temp)"><b>'+(m.t != null ? (m.t > 0 ? '+' : '')+m.t+'\u00a0°C' : '–')+'</b>'+(m.t >= TH.ht ? '<em>température élevée</em>' : '')+'</span>'
       // Fin estimée en grand, à droite des mesures (01/12/2026 : trop discrète en bas de carte)
@@ -1235,7 +1254,7 @@ function dashLink(keys){
   const real = keys.filter(k => !machines[k].sim), ks = real.length ? real : keys;
   const age = ks.length ? Math.min(...ks.map(k => rxAge(machines[k]))) : Infinity;
   const ok = !netDown && age <= STALE_MS;
-  const txt = netDown ? "Cet ordinateur est sans Internet" : ok ? "MCS Studio en direct" + (real.length ? "" : " (simulation)") : "Plus rien reçu de MCS Studio depuis " + (age < 60000 ? Math.round(age / 1000) + " s" : ago(age));
+  const txt = netDown ? "Cet ordinateur est sans Internet" : boot ? "Connexion…" : ok ? "MCS Studio en direct" + (real.length ? "" : " (simulation)") : "Plus rien reçu de MCS Studio depuis " + (age < 60000 ? Math.round(age / 1000) + " s" : ago(age));
   return '<div class="dlink'+(ok ? '' : ' bad')+'"><span class="dot"></span>'+esc(txt)+'</div>';
 }
 // Derniers rapports de l'atelier (même liste que l'écran Rapports), un clic ouvre le rapport
@@ -2428,6 +2447,7 @@ $("rapBtn").addEventListener("click", rapOpen);
     navigator.serviceWorker.addEventListener("message", e => { if (e.data && e.data.open) openMachine(e.data.open); });
   }
   if (!store.get("mcs_refresh")) { showLogin(); return; }
+  try { snapShow(); } catch(e){ boot = false; realM = {}; }
   // Hors ligne (29/11/2026) : le compte reste connu ; l'appli s'ouvre quand même (recherche de cellule, « téléphone hors ligne »)
   try { await ensureToken(); showApp(); } catch(e){ if (e && e.message === "NOLOGIN") showLogin(); else showApp(); }
   const m0 = new URLSearchParams(location.search).get("m"); if (m0) openMachine(m0);
