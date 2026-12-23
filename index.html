@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="icon-192.png?v=4">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=4">   <!-- icône de l'onglet (navigateur d'ordinateur, 01/12/2026) -->
 <title>MCS Suivi</title>
-<meta name="mcs-build" content="20261223114619">
+<meta name="mcs-build" content="20261223115729">
 <script>
 // Seuils du PC (Paramètres › Seuils) : valeurs par défaut tant qu'ils ne sont pas lus
 let TH = { hg: 80, hr: 60, ht: 45, hn: 55 };   // hn : notification de température (01/12/2026, 55 °C inclus)
@@ -28,7 +28,7 @@ let TH = { hg: 80, hr: 60, ht: 45, hn: 55 };   // hn : notification de températ
     var mine = document.querySelector('meta[name="mcs-build"]').content;
     fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.text(); }).then(function(t){
       var m = t.match(/name="mcs-build" content="([^"]+)"/);
-      if (m && m[1] !== mine && m[1] !== '20261223114619') location.replace(location.pathname + '?b=' + m[1]);
+      if (m && m[1] !== mine && m[1] !== '20261223115729') location.replace(location.pathname + '?b=' + m[1]);
     }).catch(function(){});
   } catch(e) {}
 })();
@@ -726,10 +726,11 @@ async function openStream(){
   };
   esRap = [rev("reports", "r")];
   if (isAdmin()) esRap.push(rev("simReports", "s"));
+  majPcLive();
   // Jeton valable 1 h : on rouvre le flux avec un jeton neuf avant qu'il expire
   clearTimeout(esTimer); esTimer = setTimeout(() => { idToken = null; openStream(); }, Math.max(60000, tokenUntil - Date.now()));
 }
-function closeStream(){ if (es) { es.close(); es = null; } if (esSim) { esSim.close(); esSim = null; } esRap.forEach(x => x.close()); esRap = []; }
+function closeStream(){ if (es) { es.close(); es = null; } if (esSim) { esSim.close(); esSim = null; } esRap.forEach(x => x.close()); esRap = []; majPcMute(); }
 let esRap = [], rapRev = {}, rapLoadedRev = {};
 function applyAt(sim, path, data, merge){
   const parts = (path || "/").split("/").filter(Boolean);
@@ -1881,18 +1882,35 @@ async function waitResult(key, at, n){
 const PC_MAX = { open: 110, close: 50, restart: 150, update: 340 };   // s : au-delà, on n'attend plus le résultat
 const PC_DOING = { open: "Ouverture…", close: "Fermeture…", restart: "Redémarrage…", update: "Mise à jour en cours, 1 à 2 min…" };
 let pcs = null, pcSel = null, pcEs = null, pcTimer = null, pcWait = null, pcMsg = null, pcErr = false, pcHeard = {}, pcAsked = {}, pcCo = {}, pcSig = "";
-// Mise à jour en attente : le PC l'annonce dans pc/<PC> quand une version est déposée. Lue à l'ouverture, au retour au premier plan
-// et toutes les 5 min (≈ 1 ko) ; écran MCS Studio ouvert : suivie en direct. PC muet depuis plus de 90 min (éteint) : pas signalée.
+// Mise à jour en attente : le PC l'annonce dans pc/<PC> quand une version est déposée. Suivie en direct tant que l'appli est ouverte
+// (23/12/2026) : le PC n'écrit rien au repos, donc rien n'est reçu entre deux changements. Écran MCS Studio ouvert : c'est son flux
+// qui sert, jamais deux à la fois. PC muet depuis plus de 90 min (éteint) : pas signalée.
+let majEs = null, majO = null;
+function majPcMute(){ if (majEs) { majEs.close(); majEs = null; } }
+function majPcLive(){
+  majPcMute(); if (!isAdmin() || document.hidden || pcVis() || !idToken) return;
+  const src = majEs = new EventSource(CFG.db + "/pc.json?auth=" + encodeURIComponent(idToken));
+  const on = (e, merge) => { usageAdd((e.data || "").length + 24); let d; try { d = JSON.parse(e.data); } catch(x){ return; } if (d) { majO = pcMerge(majO, d, merge); majPcMark(majO); } };
+  src.addEventListener("put", e => on(e, false)); src.addEventListener("patch", e => on(e, true));
+  src.onerror = () => { src.close(); if (src === majEs) majEs = null; };   // rouvert par majPcCheck ou avec le flux des machines
+}
+/** État des PC après un envoi du flux : tout, ou un seul PC */
+function pcMerge(o, d, merge){
+  const seg = d.path.split("/").filter(Boolean);
+  if (!seg.length) return merge ? Object.assign({}, o, d.data) : d.data || {};
+  o = o || {}; if (seg.length === 1) { if (d.data === null) delete o[seg[0]]; else o[seg[0]] = merge ? Object.assign({}, o[seg[0]], d.data) : d.data; }
+  return o;
+}
 function majPcMark(o){
   const on = isAdmin() && Object.values(o || {}).some(p => p && p.upd && p.busy !== "update" && Date.now() - (p.at || 0) < 5400e3);
   $("moreBtn").classList.toggle("maj", on); $("mPcUp").classList.toggle("hidden", !on);
   $("moreBtn").setAttribute("aria-label", on ? "Plus, mise à jour en attente" : "Plus");
 }
-async function majPcCheck(){ if (!isAdmin()) return majPcMark(null); if (document.hidden || pcVis()) return; try { majPcMark(await dbGet("pc")); } catch(e){} }   // hors ligne : dernier état gardé
+async function majPcCheck(){ if (!isAdmin()) return majPcMark(null); if (document.hidden || pcVis()) return; if (majEs) return majPcMark(majO); try { majPcMark(majO = await dbGet("pc")); if (!majEs && es) majPcLive(); } catch(e){} }   // hors ligne : dernier état gardé
 const pcVis = () => !$("pcView").classList.contains("hidden");
 const pcId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
-function pcOpen(){ if (!isAdmin()) return; pcs = null; pcMsg = null; pcErr = false; pcSig = ""; $("pcView").classList.remove("hidden"); pcDraw(); pcListen(); }
-function pcClose(){ $("pcView").classList.add("hidden"); pcMute(); }
+function pcOpen(){ if (!isAdmin()) return; pcs = null; pcMsg = null; pcErr = false; pcSig = ""; $("pcView").classList.remove("hidden"); majPcMute(); pcDraw(); pcListen(); }
+function pcClose(){ $("pcView").classList.add("hidden"); pcMute(); if (es) majPcLive(); }
 function pcMute(){ if (pcEs) { pcEs.close(); pcEs = null; } clearInterval(pcTimer); pcTimer = null; }
 async function pcListen(){
   pcMute(); pcHeard = {}; pcAsked = {};
@@ -1907,8 +1925,7 @@ async function pcListen(){
     let d; try { d = JSON.parse(e.data); } catch(x){ return; }
     if (!d) return;
     const seg = d.path.split("/").filter(Boolean);
-    if (!seg.length) pcs = merge ? Object.assign({}, pcs, d.data) : d.data || {};
-    else { pcs = pcs || {}; if (seg.length === 1) { if (d.data === null) delete pcs[seg[0]]; else pcs[seg[0]] = merge ? Object.assign({}, pcs[seg[0]], d.data) : d.data; } }
+    pcs = pcMerge(pcs, d, merge);
     if (!first && seg.length && d.data) pcHeard[seg[0]] = Date.now();   // le premier envoi est l'état gardé en ligne, pas une réponse
     pcErr = false; pcResult(); majPcMark(pcs);
     if (first) { first = false; Object.keys(pcs).forEach(pcPing); }
