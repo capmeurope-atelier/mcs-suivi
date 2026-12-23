@@ -15,7 +15,7 @@
 <link rel="apple-touch-icon" href="icon-192.png?v=4">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=4">   <!-- icône de l'onglet (navigateur d'ordinateur, 01/12/2026) -->
 <title>MCS Suivi</title>
-<meta name="mcs-build" content="20261223195953">
+<meta name="mcs-build" content="20261223202246">
 <script>
 // Seuils du PC (Paramètres › Seuils) : valeurs par défaut tant qu'ils ne sont pas lus
 let TH = { hg: 80, hr: 60, ht: 45, hn: 55 };   // hn : notification de température (01/12/2026, 55 °C inclus)
@@ -36,6 +36,8 @@ let TH = { hg: 80, hr: 60, ht: 45, hn: 55 };   // hn : notification de températ
 })();
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://mcs-atelier-default-rtdb.europe-west1.firebasedatabase.app" crossorigin>   <!-- liaison préparée pendant que la page s'affiche -->
+<link rel="preconnect" href="https://securetoken.googleapis.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* Style « instrument » : filets fins, texte et chiffres en IBM Plex Sans Condensed (chiffres de largeur égale, zéro sans point : demande atelier 26/11).
@@ -537,7 +539,7 @@ const pageW = () => rotA ? innerHeight : innerWidth;
 const store = {
   get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } },
   set(k,v){ try { v==null ? localStorage.removeItem(k) : localStorage.setItem(k,v); } catch(e){}
-    if (k === "mcs_refresh" && v == null) ["mcs_tok", "mcs_role", "mcs_snap"].forEach(x => this.set(x, null)); }   // déconnecté : rien n'est gardé
+    if (k === "mcs_refresh" && v == null) ["mcs_tok", "mcs_role", "mcs_snap", "mcs_clk"].forEach(x => this.set(x, null)); }   // déconnecté : rien n'est gardé
 };
 let idToken = null, tokenUntil = 0, timer = null, machines = {}, pending = {};
 // Jeton d'une heure gardé d'une ouverture à l'autre (23/12/2026) : pas d'aller-retour de connexion avant les premières mesures
@@ -659,7 +661,7 @@ setInterval(() => { if (timer) scheduleRender(); }, 5000);
 // Dernières mesures gardées sur le téléphone (23/12/2026) : affichées en pâle dès l'ouverture, « connexion… », sans bouton actif, le temps
 // que les vraies arrivent. Jamais plus de 12 s : ensuite la règle habituelle (« reçu il y a… ») s'applique.
 let boot = false;
-function snapSave(){ if (!boot && Object.keys(realM).length) store.set("mcs_snap", JSON.stringify(realM)); }
+function snapSave(){ if (!boot && Object.keys(realM).length) store.set("mcs_snap", JSON.stringify(realM)); clkSave(); }
 function snapShow(){
   try { realM = JSON.parse(store.get("mcs_snap") || "null") || {}; } catch(e){ realM = {}; }
   myRole = store.get("mcs_role");
@@ -719,7 +721,7 @@ async function openStream(){
     const onData = (e, merge) => {
       usageAdd((e.data || "").length + 24);
       let d; try { d = JSON.parse(e.data); } catch(x){ return; }
-      applyAt(sim, d.path, d.data, merge); if (!sim) boot = false; mergeMachines(); noteRx(); scheduleRender();
+      applyAt(sim, d.path, d.data, merge); if (!sim) boot = false; mergeMachines(); noteRx(true); scheduleRender();
     };
     src.addEventListener("put", e => onData(e, false));
     src.addEventListener("patch", e => onData(e, true));
@@ -1109,7 +1111,7 @@ function cellRun(rebuildSeg){
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) { snapSave(); closeStream(); clearTimeout(esTimer); return; }
   // Retour au premier plan : fraîcheur remise à « connexion… » le temps du premier envoi (pas de faux « reçu il y a 10 min »)
-  pageStart = Date.now(); rxAt = {}; rxUpd = {}; lastRxAny = 0;
+  pageStart = Date.now(); rxAt = {}; rxUpd = {}; lastRxAny = 0; clkNew = {};
   if (timer) { refresh(); loadHist(); majPcCheck(); if (!es) openStream(); }
 });
 
@@ -1329,11 +1331,22 @@ function needHist(){ if (!needTimer) needTimer = setTimeout(() => { needTimer = 
 // 12 s = plus en direct. Coupure Internet du téléphone détectée à part (hors ligne).
 const LIVE_MS = 12000, STALE_MS = 30000; let pageStart = Date.now();
 let rxAt = {}, rxUpd = {}, lastRxAny = 0, netDown = !navigator.onLine;
-function noteRx(){
+// Écart entre l'horloge du téléphone et celle du PC, appris pendant le direct et gardé (23/12/2026) : à l'ouverture, la 1re valeur reçue
+// suffit pour savoir si elle vient d'arriver, sans attendre l'envoi suivant du PC (5 s). Écart inconnu ou valeur trop vieille : on attend.
+let clkOff = {}, clkNew = {};
+try { clkOff = JSON.parse(store.get("mcs_clk") || "{}") || {}; } catch(e){}
+function clkSave(){ if (Object.keys(clkNew).length) store.set("mcs_clk", JSON.stringify(clkOff = Object.assign({}, clkOff, clkNew))); }
+function noteRx(live){
   const now = Date.now();
   for (const k in machines) {
     const m = machines[k]; if (!m || typeof m !== "object" || !m.updated) continue;
-    if (rxUpd[k] === undefined) { rxUpd[k] = m.updated; continue; }           // première valeur : fraîcheur encore inconnue
+    if (rxUpd[k] === undefined) {   // première valeur : fraîche si l'écart d'horloge connu le confirme, sinon inconnue
+      rxUpd[k] = m.updated; const age = now - m.updated - (clkOff[k] === undefined ? NaN : clkOff[k]);
+      if (age > -3000 && age < LIVE_MS) { rxAt[k] = now - Math.max(0, age); lastRxAny = Math.max(lastRxAny, rxAt[k]); }
+      continue;
+    }
+    // Reçue par le flux : l'écart le plus petit est le plus juste (moins de délai de réseau)
+    if (live && m.updated !== rxUpd[k]) { const o = now - m.updated; if (clkNew[k] === undefined || o < clkNew[k]) clkNew[k] = o; }
     if (m.updated !== rxUpd[k]) { rxUpd[k] = m.updated; rxAt[k] = now; lastRxAny = now; }
   }
 }

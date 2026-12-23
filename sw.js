@@ -2,7 +2,7 @@
 // Page : copie d'abord (23/12/2026 : ouverture immédiate) ; réseau si l'adresse porte ?b= (nouvelle version vue dans version.txt) ou
 // si l'on actualise. Fichiers fixes : copie d'abord.
 // Polices : copie, rafraîchie en arrière-plan. Firebase (mesures, rapports) : jamais mis en copie ici.
-const V = "mcs-20261223195953";
+const V = "mcs-20261223202246";
 const CORE = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "pdfjs/pdf.min.js", "pdfjs/pdf.worker.min.js"];
 const FONTS = "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@400;500;600;700&display=swap";
 // Polices mises en copie dès l'installation (sinon, hors ligne, l'appli s'affiche dans la police du téléphone)
