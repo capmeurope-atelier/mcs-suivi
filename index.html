@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="icon-192.png?v=4">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=4">   <!-- icône de l'onglet (navigateur d'ordinateur, 01/12/2026) -->
 <title>MCS Suivi</title>
-<meta name="mcs-build" content="20261223075646">
+<meta name="mcs-build" content="20261223114619">
 <script>
 // Seuils du PC (Paramètres › Seuils) : valeurs par défaut tant qu'ils ne sont pas lus
 let TH = { hg: 80, hr: 60, ht: 45, hn: 55 };   // hn : notification de température (01/12/2026, 55 °C inclus)
@@ -28,7 +28,7 @@ let TH = { hg: 80, hr: 60, ht: 45, hn: 55 };   // hn : notification de températ
     var mine = document.querySelector('meta[name="mcs-build"]').content;
     fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.text(); }).then(function(t){
       var m = t.match(/name="mcs-build" content="([^"]+)"/);
-      if (m && m[1] !== mine && m[1] !== '20261223075646') location.replace(location.pathname + '?b=' + m[1]);
+      if (m && m[1] !== mine && m[1] !== '20261223114619') location.replace(location.pathname + '?b=' + m[1]);
     }).catch(function(){});
   } catch(e) {}
 })();
@@ -54,7 +54,7 @@ html,body{margin:0;overflow-x:hidden;overscroll-behavior:none;background:#fff;co
 header{display:flex;align-items:center;justify-content:space-between;padding:6px 4px 0;gap:8px;order:9}
 header .sub{font-size:12px;color:var(--muted)}
 .link{border:0;background:none;color:var(--muted);font:600 13px var(--sans);padding:6px 2px}
-.topbar{display:flex;align-items:flex-end;gap:8px;margin-bottom:10px;border-bottom:1px solid var(--rule)}
+.topbar{display:flex;align-items:flex-end;justify-content:flex-end;gap:8px;margin-bottom:10px;border-bottom:1px solid var(--rule)}
 .topbar .tabs{flex:1;margin:0}
 .single{flex:1;font-size:19px;font-weight:700;padding:0 0 7px 0}
 .out{flex:none;width:40px;height:40px;border:0;background:none;color:var(--muted);display:flex;align-items:center;justify-content:center;padding:0;border-radius:6px;-webkit-tap-highlight-color:transparent}
@@ -81,7 +81,7 @@ main{flex:1;min-height:0;display:flex;flex-direction:column}
 .fresh .live{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--ok);margin-right:5px;vertical-align:1px}
 .lk{height:18px;margin-left:8px;vertical-align:-3px;color:var(--muted);flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.state+.lk{margin-left:2px}
 .fresh.bad{color:var(--warn);font-weight:600}.fresh.bad .live{background:var(--warn)}
-#list.old .band .v{opacity:.4}
+#list.old .band .v,.dt.old .dv>span:not(.dtp):not(.dfe),.dt.old .dtp b{opacity:.4}.dtp b{font-weight:inherit}
 .idl{font-size:14.5px;color:#444;margin-top:5px}
 .idl b{color:var(--ink);font-weight:600}
 .res{border-left:4px solid;padding:7px 10px;margin-top:9px}
@@ -397,6 +397,7 @@ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:d
 .dh{display:flex;align-items:center;gap:8px;font:600 19px var(--sans)}.dh .dot{width:9px;height:9px;border-radius:5px}
 .dh .sim{font:500 11px var(--mono);color:#8A8A8A}.dh .state{margin-left:auto;font:600 13px var(--sans);padding:3px 8px;border-radius:4px;white-space:nowrap}
 .db{font-size:14px;color:#555;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dtp{position:relative}.dtp em{position:absolute;left:0;top:100%;margin-top:-1px;font:500 12.5px var(--sans);letter-spacing:.04em;color:var(--danger);white-space:nowrap}.dv:has(em)+.df{margin-top:24px}
 .dv{display:flex;font-family:var(--mono);font-weight:600;margin-top:12px;align-items:baseline;white-space:nowrap}
 .dfe{margin-left:auto;position:relative;text-align:right}.dfe b{font-weight:600;color:var(--ink);white-space:nowrap}
 .dfe small{position:absolute;right:0;font:500 12.5px var(--sans);color:var(--muted);letter-spacing:.04em;white-space:nowrap}
@@ -1204,10 +1205,10 @@ function dashHtml(keys){
     const pill = m.paused ? "En pause" : m.running && m.state === "En marche" ? "En cours" + (si >= 0 && act.length > 1 ? " · étape " + (si + 1) + "/" + act.length : "") : (m.state || "—");
     const cur = si >= 0 ? act[si] : null;
     const fe = active ? endInfo(m) : null;
-    const tot = parseFloat(String(m.total || "").replace("h", ".")) || 0, frac = active && m.h != null && tot ? Math.min(1, m.h / (Math.floor(tot) + (tot % 1) / 0.6)) : 0;
-    let h = '<div class="dt" data-go="'+esc(k)+'"><div class="dh"><span class="dot" style="background:'+(live ? 'var(--ok)' : 'var(--warn)')+'"></span><b>'+esc((m.name || k).replace(/ · simulateur$/, ""))+'</b>'+(m.sim ? '<span class="sim">SIM</span>' : '')+'<span class="state" style="color:'+fg+';background:'+bg+'">'+esc(pill)+'</span></div>';
+    const tot = parseFloat(/min$/.test(m.total || "") ? "0." + String(parseInt(m.total)).padStart(2, "0") : String(m.total || "").replace("h", ".")) || 0, frac = active && m.h != null && tot ? Math.min(1, m.h / (Math.floor(tot) + (tot % 1) / 0.6)) : 0;
+    let h = '<div class="dt'+(live ? '' : ' old')+'" data-go="'+esc(k)+'"><div class="dh"><span class="dot" style="background:'+(live ? 'var(--ok)' : 'var(--warn)')+'"></span><b>'+esc((m.name || k).replace(/ · simulateur$/, ""))+'</b>'+(m.sim ? '<span class="sim">SIM</span>' : '')+'<span class="state" style="color:'+fg+';background:'+bg+'">'+esc(pill)+'</span></div>';
     h += '<div class="db">'+esc([m.id, m.battery].filter(Boolean).join(" · ") || "\u00a0")+'</div>';
-    h += '<div class="dv"><span style="color:var(--volt)">'+(m.v != null ? num(m.v,1)+'\u00a0V' : '–')+'</span><span style="color:var(--amp)">'+(m.a != null ? num(m.a,1)+'\u00a0A' : '–')+'</span><span style="color:var(--temp)"'+(m.t >= TH.ht ? ' class="hot"' : '')+'>'+(m.t != null ? m.t+'\u00a0°C' : '–')+'</span>'
+    h += '<div class="dv"><span style="color:var(--volt)">'+(m.v != null ? num(m.v,1)+'\u00a0V' : '–')+'</span><span style="color:var(--amp)">'+(m.a != null ? num(m.a,1)+'\u00a0A' : '–')+'</span><span class="dtp" style="color:var(--temp)"><b>'+(m.t != null ? (m.t > 0 ? '+' : '')+m.t+'\u00a0°C' : '–')+'</b>'+(m.t >= TH.ht ? '<em>température élevée</em>' : '')+'</span>'
       // Fin estimée en grand, à droite des mesures (01/12/2026 : trop discrète en bas de carte)
       + (fe ? '<span class="dfe"><small>Fin estimée</small><b>'+esc(fe.v)+'</b><small>'+esc(fe.c)+'</small></span>' : '')+'</div>';
     if (active) {
@@ -1244,7 +1245,7 @@ function dashReports(){
   const day = t => new Date(t).toLocaleString("fr-FR", { weekday: "short", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }).replace(",", "");
   // 01/12/2026 : tableau complet (le blanc au milieu remplacé par l'utile : OT, autonomie, capacité)
   const cell = (v, c) => '<span class="'+c+'">'+(v != null && v !== "" ? esc(v) : '–')+'</span>';
-  return '<h3 class="dsec">Derniers rapports</h3><div class="drap"><div class="drh"><span>Fin</span><span>Batterie</span><span>OT</span><span class="n">Autonomie</span><span class="n">État de santé</span><span class="n">Capacité résiduelle</span></div>'
+  return '<h3 class="dsec">Derniers rapports</h3><div class="drap"><div class="drh"><span>Fin</span><span>Batterie</span><span>OT N°</span><span class="n">Autonomie</span><span class="n">État de santé</span><span class="n">Capacité résiduelle</span></div>'
     + rows.map(r => '<button class="drr" data-dr="'+esc(r.id)+'">'+cell(day(rapEnd(r)), "d")+'<span class="b"><b>'+esc(rapLabel(r))+(r.sim ? ' <span class="rsim">SIM</span>' : '')+'</b>'+(r.bt ? '<i>'+esc(r.bt)+'</i>' : '')+'</span>'
       + cell(r.ot, "o")+cell(r.it ? "non mesurée" : r.au, "n au")
       + '<span class="n p '+pcClass(r)+'">'+(r.pc != null ? r.pc+' %' : '–')+'</span>'
@@ -1801,7 +1802,7 @@ function pcNow(key){
 function askMail(m){
   const r = m.report;
   $("mTitle").textContent = "Envoyer le rapport";
-  $("mText").textContent = [m.id, m.ot ? "OT " + m.ot : null, (m.running || m.paused) ? "cycle en cours : rapport à ce stade" : m.finished ? "fin " + m.finished.slice(0,5) + " " + m.finished.slice(11) : null].filter(Boolean).join(" · ") + (r.ok ? "" : " — boîte d'envoi non réglée sur le PC");
+  $("mText").textContent = [m.id, m.ot ? "OT N°" + m.ot : null, (m.running || m.paused) ? "cycle en cours : rapport à ce stade" : m.finished ? "fin " + m.finished.slice(0,5) + " " + m.finished.slice(11) : null].filter(Boolean).join(" · ") + (r.ok ? "" : " — boîte d'envoi non réglée sur le PC");
   $("mList").innerHTML = r.recips.map(x => '<label><input type="checkbox" value="'+x.i+'"><span class="who"><b>'+esc(x.name)+'</b><span>'+esc(x.mail)+'</span></span>'
     + (x.last ? '<span class="st ok"><b>envoyé</b><br>'+esc(x.last)+'</span>' : '<span class="st">jamais<br>envoyé</span>') + '</label>').join("");
   $("mList").classList.remove("hidden");
@@ -2100,7 +2101,7 @@ function rapListBody(){
     const d = new Date(rapEnd(r)), mk = d.getFullYear() + "-" + d.getMonth();
     if (mk !== mon) { mon = mk; h += '<div class="rmon">'+MOIS[d.getMonth()]+' '+d.getFullYear()+'</div>'; }
     h += '<div class="ritem" data-id="'+esc(r.id)+'"><div class="d"><b>'+d.getDate()+'</b>'+MOISC[d.getMonth()]+'</div>'
-      + '<div class="w"><b>'+esc(rapLabel(r))+(r.sim ? '<span class="rsim">SIM</span>' : '')+'</b><span>'+esc([r.ot ? "OT " + r.ot : null, r.mc].filter(Boolean).join(" · "))+'</span></div>'
+      + '<div class="w"><b>'+esc(rapLabel(r))+(r.sim ? '<span class="rsim">SIM</span>' : '')+'</b><span>'+esc([r.ot ? "OT N°" + r.ot : null, r.mc].filter(Boolean).join(" · "))+'</span></div>'
       + rapRowRight(r) + chev + '</div>';
   });
   if (rows.length > 400) h += '<div class="rnote">… '+(rows.length - 400)+' de plus : précisez la recherche.</div>';
@@ -2140,7 +2141,7 @@ function askDelete(id){
   modalCtx = { key: null, act: "del", id };
   $("mList").classList.add("hidden"); $("mGo").className = "go"; $("mGo").disabled = false;
   $("mTitle").textContent = "Supprimer ce rapport ?";
-  $("mText").textContent = rapLabel(r) + (r.ot ? " · OT " + r.ot : "")
+  $("mText").textContent = rapLabel(r) + (r.ot ? " · OT N°" + r.ot : "")
     + " · " + String(d.getDate()).padStart(2, "0") + "/" + String(d.getMonth() + 1).padStart(2, "0") + "/" + d.getFullYear()
     + ". Il sera supprimé du PC de l'atelier (Corbeille de Windows) et de l'appli.";
   $("mGo").textContent = "Supprimer";
@@ -2207,7 +2208,7 @@ function rapBatt(){
   [...pas].reverse().forEach(r => {
     const d = new Date(rapEnd(r)), ds = dd(rapEnd(r)) + "/" + d.getFullYear();
     const res = r.it ? '<em style="font-style:normal;color:var(--muted)">'+(r.iw ? "non mesurée" : "interrompu")+'</em>' : r.pc != null ? '<em style="font-style:normal;color:var(--'+pcVar(r.pc)+')">'+(r.ah != null ? r.ah + ' Ah · ' : '')+r.pc+' %</em>' : '';
-    h += '<div class="pitem"><div class="w"><b>'+ds+(res ? ' · ' + res : '')+'</b><span>'+esc([r.ot ? "OT " + r.ot : null, r.ma, r.au ? "autonomie " + r.au + (r.c5 ? " C5" : "") : r.mo, r.mc].filter(Boolean).join(" · "))+'</span></div>'
+    h += '<div class="pitem"><div class="w"><b>'+ds+(res ? ' · ' + res : '')+'</b><span>'+esc([r.ot ? "OT N°" + r.ot : null, r.ma, r.au ? "autonomie " + r.au + (r.c5 ? " C5" : "") : r.mo, r.mc].filter(Boolean).join(" · "))+'</span></div>'
       + (r.pdf ? '<button class="pdf" data-pdf="'+esc(r.id)+'"><svg width="14" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>PDF</button>' : '')
       + '<button class="ml" data-mail="'+esc(r.id)+'" aria-label="Envoyer le rapport par mail"><svg width="20" height="15" viewBox="0 0 18 14" aria-hidden="true"><rect x="1" y="1" width="16" height="12" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M1.8 2l7.2 5.6L16.2 2" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button></div>';
   });
