@@ -15,7 +15,7 @@
 <link rel="apple-touch-icon" href="icon-192.png?v=4">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=4">   <!-- icône de l'onglet (navigateur d'ordinateur, 01/12/2026) -->
 <title>MCS Suivi</title>
-<meta name="mcs-build" content="20261224071652">
+<meta name="mcs-build" content="20261225103212">
 <script>
 // Seuils du PC (Paramètres › Seuils) : valeurs par défaut tant qu'ils ne sont pas lus
 let TH = { hg: 80, hr: 60, ht: 45, hn: 55 };   // hn : notification de température (01/12/2026, 55 °C inclus)
@@ -32,6 +32,16 @@ let TH = { hg: 80, hr: 60, ht: 45, hn: 55 };   // hn : notification de températ
       v = v.trim(); if (!/^\d{14}$/.test(v) || v <= mine || sessionStorage.getItem('mcs_upd') === v) return;
       sessionStorage.setItem('mcs_upd', v); location.replace(location.pathname + '?b=' + v + (m ? '&m=' + encodeURIComponent(m) : ''));
     }).catch(function(){});
+  } catch(e) {}
+})();
+// Chronomètre d'ouverture (25/12/2026) : 5 dernières ouvertures, sur ce téléphone seulement (Paramètres › À propos, administrateur)
+(function(){
+  try {
+    new PerformanceObserver(function(l, o){
+      var p = l.getEntriesByName('first-contentful-paint')[0], n = performance.getEntriesByType('navigation')[0]; if (!p || !n) return; o.disconnect();
+      var a = JSON.parse(localStorage.getItem('mcs_ouv') || '[]');
+      a.unshift([Date.now(), Math.round(p.startTime), Math.round(n.responseStart)]); localStorage.setItem('mcs_ouv', JSON.stringify(a.slice(0, 5)));
+    }).observe({ type: 'paint', buffered: true });
   } catch(e) {}
 })();
 </script>
@@ -918,6 +928,12 @@ function shareBox(){
 }
 function setOpen(){ notifMsg = ""; $("setView").classList.remove("hidden"); setDraw(); $("setView").querySelector(".scroll").scrollTop = 0; }
 function setLater(){ whenStill("set", () => { if (!$("setView").classList.contains("hidden") && !userForm) setDraw(); }); }   // donnée reçue
+// Dernières ouvertures : temps avant le premier affichage, dont l'attente de la copie du téléphone
+function ouvLines(){
+  let a = []; try { a = JSON.parse(store.get("mcs_ouv") || "[]"); } catch(e){}
+  const s = v => (v / 1000).toFixed(1).replace(".", ",") + " s", d = t => { const x = new Date(t), p = n => String(n).padStart(2, "0"); return p(x.getDate()) + "/" + p(x.getMonth() + 1) + " " + p(x.getHours()) + ":" + p(x.getMinutes()); };
+  return a.map(([t, f, r]) => '<div class="kv"><span>Ouverture ' + d(t) + '</span>' + s(f) + ' · copie ' + s(r) + '</div>').join("");
+}
 function setDraw(){
   const v = $("setView"), p = notifPrefs(), on = notifOn(), hot = TH.hn;
   const mail = accountEmail();
@@ -934,7 +950,7 @@ function setDraw(){
     + (isAdmin() ? '<div class="kv"><span>Rôle</span>Administrateur</div>' : '')   // rôle affiché à l'administrateur seulement (30/11/2026)
     + '<button class="out2" id="setOut">Déconnexion</button></div>'
     + (isAdmin() ? shareBox() + usersBox() + consoBox() : '')
-    + '<h3>À propos</h3><div class="box"><div class="kv"><span>Version de l\'appli</span>' + esc((document.querySelector('meta[name="mcs-build"]') || {}).content || "—") + '</div>' + (topShift ? '<div class="kv"><span>Page décalée</span>' + topShift + '</div>' : '') + '</div>');
+    + '<h3>À propos</h3><div class="box"><div class="kv"><span>Version de l\'appli</span>' + esc((document.querySelector('meta[name="mcs-build"]') || {}).content || "—") + '</div>' + (topShift ? '<div class="kv"><span>Page décalée</span>' + topShift + '</div>' : '') + (isAdmin() ? ouvLines() : '') + '</div>');
   if ($("appCopy")) $("appCopy").addEventListener("click", async () => {
     try { if (navigator.share && onPhone()) await navigator.share({ title: "MCS Suivi", url: APP_URL }); else { await navigator.clipboard.writeText(APP_URL); $("appCopy").textContent = "Lien copié"; setTimeout(() => { if ($("appCopy")) $("appCopy").textContent = "Copier le lien"; }, 2000); } } catch(e){}
   });

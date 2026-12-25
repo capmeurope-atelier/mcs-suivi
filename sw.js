@@ -2,8 +2,10 @@
 // Page : copie d'abord (23/12/2026 : ouverture immédiate) ; réseau si l'adresse porte ?b= (nouvelle version vue dans version.txt) ou
 // si l'on actualise. Fichiers fixes : copie d'abord.
 // Copie incomplète (réseau faible) : version refusée, la précédente reste en service avec sa copie ; nouvel essai à l'ouverture suivante. Firebase (mesures, rapports) : jamais mis en copie ici.
-const V = "mcs-20261224071652";
-const CORE = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "pdfjs/pdf.min.js", "pdfjs/pdf.worker.min.js",
+// Copie légère (25/12/2026) : à froid, l'iPhone relit toute la copie avant de rendre la page (écran blanc). Le lecteur de PDF (1,4 Mo sur
+// 1,75) n'y est plus : il ne sert qu'aux rapports, qui demandent déjà le réseau ; le navigateur le garde de son côté.
+const V = "mcs-20261225103212";
+const CORE = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png",
   ...[400, 500, 600, 700].map(w => "polices/plex-latin-" + w + ".woff2")];
 self.addEventListener("install", e => { e.waitUntil(caches.open(V).then(c => c.addAll(CORE.map(u => new Request(u, { cache: "reload" })))).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
@@ -11,6 +13,7 @@ self.addEventListener("fetch", e => {
   const r = e.request; if (r.method !== "GET") return;
   const u = new URL(r.url);
   if (u.origin !== self.location.origin) return;
+  if (/\/pdfjs\//.test(u.pathname)) return;
   if (/version\.txt$/.test(u.pathname)) return;   // n° de version en ligne : jamais de copie
   const page = r.mode === "navigate" || (u.origin === self.location.origin && /(\/|index\.html)$/.test(u.pathname));
   if (page) {
